@@ -1,0 +1,965 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f2">
+  <meta name="description"
+    content="Bridge AI: practical job-skill matching, learning roadmap, application tracking, deadlines, and student budgeting.">
+  <title>Bridge AI | Your smart student companion</title>
+  <style>
+/* Bridge AI — cream / forest-green visual design reconstructed from the supplied reference.
+   Student-facing design only. All AI logic stays in engine.js; evaluation is in Python. */
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  color-scheme: light;
+  --background: #f8f7f2;
+  --sidebar: #fffefb;
+  --panel: #fffefa;
+  --text: #283b34;
+  --heading: #18372d;
+  --muted: #87928a;
+  --green: #2e5a47;
+  --green-dark: #224634;
+  --green-medium: #83aa8e;
+  --green-soft: #ecf2e9;
+  --sage: #eff3ed;
+  --border: #e5e7dc;
+  --gold: #b89654;
+  --gold-soft: #fbf6e8;
+  --danger: #aa5747;
+  --danger-soft: #faede8;
+  --shadow: 0 7px 24px rgba(50, 61, 44, .035);
+  background: var(--background);
+  color: var(--text);
+  font-synthesis: none;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-height: 100vh; background: var(--background); }
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+a { color: var(--green); }
+a:hover { color: var(--green-dark); }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid var(--green-medium); outline-offset: 2px;
+}
+input, select, textarea { color: var(--text); }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.app { display:flex; min-height:100vh; }
+.sidebar {
+  width: 224px; flex-shrink:0; position: sticky; top:0; height:100vh;
+  display:flex; flex-direction:column; padding:24px 15px 17px;
+  background:var(--sidebar); border-right:1px solid var(--border);
+}
+.brand { display:flex; align-items:center; gap:10px; padding:0 8px 35px; color:#243b31;
+  font-size:23px; line-height:1.05; font-weight:820; letter-spacing:-1.05px; white-space:nowrap; }
+.brand-icon { width:36px; height:36px; border-radius:10px; background:var(--green); color:white;
+  display:grid; place-items:center; font-size:25px; font-weight:800; line-height:1; letter-spacing:0; }
+.brand .accent { color: var(--gold); }
+.brand small, .sidebar-bottom small, .chat-title small {
+  display:block; font-size:9px; font-weight:500; letter-spacing:0; color:var(--muted); margin-top:5px;
+}
+.nav-label, .eyebrow, .crumb { color:#8a9388; letter-spacing:1.6px; font-size:10px; font-weight:770; }
+.nav-label { margin:0 0 18px; padding-left:11px; }
+.sidebar nav { display:grid; gap:7px; }
+.nav { width:100%; display:flex; align-items:center; gap:12px; text-align:left; border:0; border-radius:10px;
+  color:#535f56; font-weight:575; font-size:12px; padding:12px 12px; background:transparent; }
+.nav:hover, .nav.active { background:#edf2e9; color:var(--green-dark); }
+.nav.active { font-weight:750; }
+.nav-glyph { display:inline-grid; place-items:center; width:20px; color:#958b70; font-size:18px; font-weight:500; }
+.nav.active .nav-glyph { color:var(--green); }
+.sidebar-bottom { margin-top:auto; padding:17px 7px 0; border-top:1px solid var(--border);
+  display:flex; align-items:center; gap:9px; font-size:10px; color:var(--heading); }
+.avatar { display:grid; place-items:center; width:33px; height:33px; border-radius:9px;
+  background:#f1e5c8; color:var(--green); font-weight:800; font-size:12px; }
+.main { flex:1; min-width:0; max-width:1540px; margin:0 auto; padding:0 32px 28px; }
+/* The reference has no top header bar. Keep backup controls available on Overview instead. */
+.topbar { display:none; }
+.notice { position:sticky; top:10px; z-index:5; max-width:780px; margin:12px auto 0;
+  border:1px solid #b7d6c2; background:#e9f3e8; border-radius:9px; padding:11px 15px;
+  color:var(--green-dark); font-size:12px; box-shadow:var(--shadow); }
+.notice.error { border-color:#efc7b9; background:#fff1ec; color:#a54940; }
+.view { display:none; min-height:calc(100vh - 65px); padding-top:24px; }
+.view.current { display:block; }
+#view-career { padding-top:22px; }
+/* Career page uses the compact two-card layout in the user's reference screenshot. */
+#view-career > .page-head { display:none; }
+.hero { display:flex; justify-content:space-between; align-items:center; min-height:286px; overflow:hidden;
+  border-radius:17px; padding:36px 43px;
+  background:linear-gradient(113deg,#e8efe3 0%,#f3f3e9 72%,#f8f3e5 100%);
+  border:1px solid #e1e8da; }
+.hero-copy { position:relative; z-index:1; max-width:560px; }
+.hero h1 { color:var(--heading); font-size:clamp(31px,3.8vw,50px); line-height:1.12;
+  letter-spacing:-1.7px; margin:13px 0 15px; }
+.hero h1 em { color:var(--green); font-style:normal; }
+.hero p { color:#67786a; font-size:13px; line-height:1.7; max-width:480px; }
+.primary { border:0; border-radius:10px; background:var(--green); color:white; padding:12px 18px;
+  font-size:12px; font-weight:750; transition:background .15s,transform .15s; }
+.primary:hover { background:var(--green-dark); transform:translateY(-1px); }
+.hero .primary { margin-top:14px; }
+.hero-art { height:190px; width:230px; display:grid; place-items:center; position:relative; flex-shrink:0; }
+.orb { font-size:100px; color:#88ab8e; filter:drop-shadow(0 0 32px #a8c7a0); animation:float 5s ease-in-out infinite; }
+.hero-ring { position:absolute; border:1px solid #adc4a8; border-radius:50%; width:190px; height:190px; }
+.ring2 { width:240px; height:135px; transform:rotate(-30deg); }
+.orbit { position:absolute; color:#9cb69a; font-size:25px; }
+.orbit.one { top:10px; right:10px; }
+.orbit.two { bottom:8px; left:12px; }
+@keyframes float { 50% { transform:translateY(-8px); } }
+.stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; margin:20px 0 8px; }
+.stat { border:1px solid var(--border); background:var(--panel); border-radius:13px; padding:19px;
+  display:flex; flex-direction:column; gap:4px; box-shadow:var(--shadow); }
+.stat span { color:#819083; font-size:12px; }
+.stat strong { color:var(--green-dark); font-size:28px; line-height:1.4; letter-spacing:-1px; }
+.stat small { color:var(--muted); font-size:10px; }
+.section-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:30px 0 14px; }
+.section-heading h2 { font-size:18px; letter-spacing:-.5px; margin:0; color:var(--heading); }
+.section-heading span { font-size:12px; color:var(--muted); }
+.tiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+.tile,.panel,.resource { background:var(--panel); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow); }
+.tile,.resource,.stat,.panel { transition:border-color .15s,transform .15s; }
+.tile { min-height:178px; padding:21px; color:var(--text); display:flex; flex-direction:column; text-align:left; }
+.tile:hover,.resource:hover { border-color:#aac6ac; transform:translateY(-2px); }
+.tile-icon { width:40px; height:40px; display:grid; place-items:center; border-radius:10px; font-size:23px; flex-shrink:0; }
+.violet { background:#edf2e9; color:var(--green); }
+.blue { background:#e7efef; color:#507c72; }
+.teal { background:#f4eedd; color:#ac8b4d; }
+.tile strong { font-size:13px; margin:14px 0 7px; color:var(--heading); }
+.tile small { font-size:11px; color:var(--muted); line-height:1.5; }
+.tile-link { color:var(--green); font-size:11px; margin-top:auto; padding-top:17px; }
+.overview-columns { display:grid; grid-template-columns:1.25fr 1fr; gap:17px; }
+.overview-columns .panel { min-height:130px; }
+.why-icon { display:grid; place-items:center; width:29px; height:29px; border-radius:50%; background:#e6f0e8;
+  color:var(--green); float:left; margin-right:11px; }
+.why strong { font-size:12px; color:var(--heading); }
+.why p { clear:both; font-size:12px; color:var(--muted); line-height:1.6; margin:14px 0; }
+.text-button { background:transparent; color:var(--green); border:0; padding:0; font-size:11px; font-weight:700; }
+.text-button:hover { text-decoration:underline; }
+.panel { padding:22px; }
+.panel h3 { color:var(--heading); font-size:15px; margin:0 0 17px; }
+.page-head { margin:3px 0 26px; }
+.page-head h1 { color:var(--heading); font-size:clamp(28px,3.2vw,39px); line-height:1.18; letter-spacing:-1.2px; margin:12px 0; }
+.page-head p { font-size:13px; color:var(--muted); line-height:1.65; max-width:700px; }
+.career-layout { display:grid; grid-template-columns:minmax(290px,1.04fr) minmax(290px,.96fr); gap:16px; align-items:start; }
+.form-stack { display:flex; flex-direction:column; gap:10px; }
+.form-stack label { font-size:11px; color:#46574e; font-weight:750; margin-top:3px; }
+.form-stack h3 { font-size:14px; margin:0; }
+.form-stack input,.form-stack select,.form-stack textarea,.filter-label select,.chat-form input {
+  width:100%; border:1px solid #e1e5dc; border-radius:9px; background:#fdfdf8;
+  padding:12px 13px; color:var(--text); outline:0; font-size:12px; }
+.form-stack input::placeholder,.form-stack textarea::placeholder { color:#a2aaa2; }
+.form-stack input:focus,.form-stack select:focus,.form-stack textarea:focus,.chat-form input:focus,.filter-label select:focus { border-color:#86ac94; box-shadow:0 0 0 3px #d6e7d933; }
+.form-stack textarea { min-height:105px; resize:vertical; line-height:1.55; }
+.form-top { display:flex; justify-content:space-between; align-items:center; gap:9px; margin-top:3px; }
+.form-top h3 { color:var(--heading); font-size:13px; }
+.form-top .text-button { white-space:nowrap; }
+.mini-tag { background:#eaf1e9; color:var(--green); border-radius:30px; padding:5px 9px; font-size:10px; font-weight:750; }
+.helper { font-size:10px; color:#9aa49a; line-height:1.6; }
+.role-preview { border-left:3px solid var(--gold); border-radius:5px; background:var(--gold-soft);
+  padding:10px 12px; color:#77776b; font-size:11px; line-height:1.65; }
+.role-preview[hidden] { display:none; }
+.skill-pills { display:flex; flex-wrap:wrap; gap:7px; max-height:240px; overflow:auto; padding:2px 0 4px; }
+.skill-pill { background:#fdfdf9; border:1px solid #e4e7dd; color:#687668;
+  border-radius:20px; padding:7px 11px; font-size:10px; line-height:1; font-weight:580; }
+.skill-pill:hover { border-color:#95b39b; }
+.skill-pill.selected { background:var(--green); border-color:var(--green); color:white; }
+.full { width:100%; margin-top:8px; }
+.results-panel { min-height:340px; }
+.result-empty { text-align:center; padding:42px 12px; color:var(--muted); }
+.result-empty h3 { margin:12px 0; color:var(--heading); }
+.result-empty p { font-size:12px; line-height:1.6; }
+.empty-glyph { font-size:54px; color:#97b49b; }
+.score-header { display:flex; align-items:center; gap:15px; }
+.score-circle { width:76px; height:76px; flex-shrink:0; border-radius:50%; border:7px solid #8db199;
+  color:var(--green); display:grid; place-items:center; font-weight:800; font-size:24px; }
+.score-header h3 { margin:0 0 6px; font-size:16px; color:var(--heading); }
+.score-header p { margin:0; font-size:10px; line-height:1.65; color:var(--muted); }
+.progress-track { height:7px; border-radius:99px; background:#e9ede6; overflow:hidden; margin:17px 0; }
+.progress-fill { height:100%; background:#8aaa96; border-radius:99px; }
+.result-section { margin-top:16px; border-top:1px solid var(--border); padding-top:16px; }
+.result-section h4 { color:var(--heading); font-size:12px; margin:0 0 10px; }
+.result-section p { color:var(--muted); font-size:11px; line-height:1.7; }
+.result-tags { display:flex; flex-wrap:wrap; gap:7px; }
+.result-tag { background:#edf4eb; color:#518160; padding:7px 9px; border-radius:5px; font-size:10px; }
+.result-tag.missing { color:#a0784c; background:#f7eddc; }
+.steps { display:grid; gap:8px; }
+.step { display:flex; gap:10px; align-items:center; padding:11px 12px; border-radius:8px;
+  border:1px solid #e8eadf; background:#fafbf7; }
+.step-no { height:28px; min-width:28px; display:grid; place-items:center; border-radius:7px;
+  background:#e5f0e4; color:var(--green); font-size:11px; font-weight:800; }
+.step strong { color:var(--heading); font-size:11px; display:block; }
+.step small { display:block; font-size:9px; color:#a0a99d; margin-top:2px; }
+.step .estimate { margin-left:auto; color:#8b968a; white-space:nowrap; font-size:10px; }
+.warning { background:#fcf4e7; border:1px solid #f1e4c4; border-radius:8px; color:#8c6846; padding:12px; font-size:11px; line-height:1.55; }
+.info-strip { margin-top:15px; background:#f5f7ef; border:1px solid #e5e9dc; padding:16px; border-radius:11px;
+  font-size:11px; color:#829185; line-height:1.7; }
+.info-strip strong { color:var(--heading); }
+.info-strip p { margin:5px 0 0; }
+.data-layout { display:grid; grid-template-columns:290px minmax(0,1fr); gap:18px; align-items:start; }
+.list-panel { min-height:275px; }
+.panel-title { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.panel-title h3 { margin-bottom:12px; }
+.filter-label { font-size:11px; color:#7c897e; display:flex; align-items:center; gap:8px; }
+.filter-label select { width:126px; padding:8px; }
+.empty { font-size:12px; line-height:1.7; color:var(--muted); }
+.app-card { display:flex; gap:14px; justify-content:space-between; background:#fafbf7; border:1px solid var(--border);
+  padding:15px; margin:10px 0; border-radius:11px; }
+.app-card h4 { margin:0 0 6px; color:var(--heading); font-size:13px; }
+.app-card p { font-size:11px; color:var(--muted); margin:5px 0; overflow-wrap:anywhere; }
+.app-card .app-notes { color:#647466; }
+.app-card .app-meta { font-size:10px; }
+.app-actions { display:flex; align-items:flex-end; flex-direction:column; gap:8px; flex-shrink:0; }
+.app-actions select { color:var(--text); background:white; padding:6px; border-radius:7px; border:1px solid var(--border); font-size:11px; }
+.link-small { color:var(--green); font-size:10px; text-decoration:none; }
+.delete { background:transparent; border:0; color:var(--danger); font-size:11px; padding:5px; }
+.delete:hover { text-decoration:underline; }
+.task { border-bottom:1px solid var(--border); display:flex; align-items:center; gap:10px; padding:13px 0; }
+.task:last-child { border:0; }
+.task input[type=checkbox] { height:17px; width:17px; flex-shrink:0; accent-color:var(--green); }
+.task-info { flex:1; min-width:0; }
+.task strong { display:block; overflow-wrap:anywhere; color:var(--heading); font-size:12px; }
+.task small { display:block; margin-top:5px; color:var(--muted); font-size:10px; }
+.task.completed strong { color:#a7b0a5; text-decoration:line-through; }
+.task-status { white-space:nowrap; border-radius:5px; padding:4px 6px; font-size:10px; color:var(--green); background:#e7f2e8; }
+.task-status.soon { color:#977b45; background:#f9f1da; }
+.task-status.overdue { color:#a14b44; background:#fce9e5; }
+.budget-layout { display:grid; grid-template-columns:320px minmax(0,1fr); gap:18px; align-items:start; }
+.budget-results { min-height:245px; }
+.budget-head { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.budget-metric { padding:15px; background:#f5f8f2; border:1px solid #e5e9dc; border-radius:10px; }
+.budget-metric span { display:block; font-size:11px; color:var(--muted); }
+.budget-metric strong { display:block; font-size:23px; color:var(--heading); margin-top:7px; }
+.budget-metric.negative strong { color:var(--danger); }
+.budget-bar { display:flex; overflow:hidden; height:13px; border-radius:99px; background:#e6ece3; margin:22px 0 11px; }
+.budget-bar span { background:var(--green-medium); transition:width .2s; }
+.budget-line { display:flex; justify-content:space-between; padding:9px 0; font-size:11px; border-bottom:1px solid var(--border); color:var(--muted); }
+.budget-line strong { color:var(--heading); }
+.chat-layout { display:grid; grid-template-columns:minmax(0,1fr) 255px; gap:18px; }
+.chat-panel { border:1px solid var(--border); background:var(--panel); border-radius:14px; overflow:hidden; box-shadow:var(--shadow); }
+.chat-title { display:flex; align-items:center; gap:12px; padding:17px 19px; border-bottom:1px solid var(--border); }
+.chat-title strong { color:var(--heading); font-size:12px; }
+.messages { display:flex; flex-direction:column; gap:12px; height:370px; overflow-y:auto; padding:20px; }
+.message { max-width:86%; font-size:12px; line-height:1.65; border-radius:12px; padding:12px 15px; overflow-wrap:anywhere; }
+.message p { margin:0 0 8px; }
+.message p:last-child { margin-bottom:0; }
+.message.assistant { background:#eef3eb; align-self:flex-start; }
+.message.user { background:var(--green); color:white; align-self:flex-end; }
+.source-link { display:inline-block; color:var(--green); font-size:10px; margin-top:5px; }
+.chat-form { padding:13px; display:flex; gap:10px; border-top:1px solid var(--border); }
+.chat-form input { flex:1; min-width:0; }
+.suggestions h3 { font-size:14px; color:var(--heading); margin:3px 0 14px; }
+.suggest { display:block; width:100%; text-align:left; padding:12px; font-size:11px; color:var(--text);
+  background:#f8faf6; border:1px solid var(--border); border-radius:9px; margin:0 0 9px; }
+.suggest:hover { background:var(--green-soft); }
+.note { color:var(--muted); font-size:11px; line-height:1.7; margin-top:19px; }
+.resource-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px; }
+.resource { display:flex; flex-direction:column; gap:10px; min-height:160px; padding:22px; text-decoration:none; color:var(--text); }
+.resource .resource-label { font-size:10px; font-weight:750; letter-spacing:.5px; color:#9f8757; }
+.resource strong { font-size:14px; color:var(--heading); }
+.resource small { font-size:11px; color:var(--muted); line-height:1.6; }
+.resource .resource-domain { color:var(--green); font-size:10px; margin-top:auto; }
+.space-top { margin-top:23px; }
+.backup-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:7px; margin-top:18px; }
+.outline { border:1px solid #cfded0; border-radius:8px; color:var(--green); background:#fbfdf9; padding:8px 12px; font-size:11px; font-weight:700; }
+.outline:hover { background:#edf4eb; }
+.tiny { padding:7px 10px; }
+footer { text-align:center; font-size:10px; color:#a1a89e; line-height:1.65; padding:30px 10px 25px; }
+[hidden] { display:none !important; }
+@media (max-width:1150px) {
+  .sidebar { width:194px; }
+  .main { padding:0 22px 24px; }
+  .career-layout { gap:12px; grid-template-columns:minmax(275px,1.03fr) minmax(275px,.97fr); }
+  .panel { padding:19px; }
+  .hero { padding:30px; }
+  .hero-art { width:165px; }
+  .stats,.tiles { gap:10px; }
+}
+@media (max-width:880px) {
+  .sidebar { width:170px; padding:16px 9px; }
+  .brand { font-size:20px; padding:0 4px 25px; }
+  .brand-icon { height:33px; width:33px; }
+  .nav { padding:10px; font-size:11px; gap:7px; }
+  .main { padding:0 16px 25px; }
+  .career-layout { grid-template-columns:1fr; }
+  .career-layout .results-panel { min-height:240px; }
+  .overview-columns,.budget-layout,.chat-layout { grid-template-columns:1fr; }
+  .data-layout { grid-template-columns:235px minmax(0,1fr); }
+  .hero-art { display:none; }
+}
+@media (max-width:650px) {
+  .app { display:block; }
+  .sidebar { position:static; height:auto; width:auto; padding:11px 12px 8px; }
+  .brand { padding:0 3px 11px; font-size:20px; }
+  .nav-label,.sidebar-bottom { display:none; }
+  .sidebar nav { display:flex; overflow-x:auto; gap:4px; padding-bottom:3px; }
+  .nav { flex-shrink:0; width:auto; padding:9px 11px; white-space:nowrap; }
+  .nav-glyph { font-size:15px; width:15px; }
+  .main { padding:0 13px 18px; }
+  .view,#view-career { padding-top:16px; }
+  .hero { min-height:230px; padding:25px; }
+  .hero h1 { font-size:32px; }
+  .stats { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .stat { padding:11px 9px; }
+  .stat span,.stat small { font-size:9px; }
+  .stat strong { font-size:20px; }
+  .tiles,.data-layout,.resource-grid,.overview-columns { grid-template-columns:1fr; }
+  .tile { min-height:147px; }
+  .page-head h1 { font-size:29px; }
+  .career-layout { gap:12px; }
+  .panel { padding:17px; }
+  .chat-form { flex-wrap:wrap; }
+  .chat-form button { width:100%; }
+  .app-card { flex-direction:column; }
+  .app-actions { flex-direction:row; align-items:center; flex-wrap:wrap; }
+  .budget-head { grid-template-columns:1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,*:before,*:after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}
+
+</style>
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-icon">B</span><span>Bridge<span class="accent">AI</span><small>Student
+            Companion</small></span></div>
+      <p class="nav-label">WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <button class="nav active" data-view="overview" type="button"><span
+            class="nav-glyph">◫</span><span>Overview</span></button>
+        <button class="nav" data-view="career" type="button"><span class="nav-glyph">◈</span><span>Career
+            Match</span></button>
+        <button class="nav" data-view="applications" type="button"><span
+            class="nav-glyph">▤</span><span>Applications</span></button>
+        <button class="nav" data-view="deadlines" type="button"><span
+            class="nav-glyph">◷</span><span>Deadlines</span></button>
+        <button class="nav" data-view="budget" type="button"><span class="nav-glyph">◉</span><span>Budget
+            Planner</span></button>
+        <button class="nav" data-view="assistant" type="button"><span class="nav-glyph">✧</span><span>Student
+            Assistant</span></button>
+        <button class="nav" data-view="resources" type="button"><span
+            class="nav-glyph">▥</span><span>Resources</span></button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="avatar">BA</div>
+        <div><strong>Student workspace</strong><small>Private browser storage</small></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">BRIDGE AI / <span id="crumb">OVERVIEW</span></div>
+        <div class="top-right"><span class="status"><span class="dot"></span>Local-first MVP</span><button
+            class="outline tiny" id="export-data" type="button"
+            title="Download a JSON backup of your personal workspace">Export</button><button class="outline tiny"
+            id="import-data" type="button" title="Restore a previous Bridge AI JSON backup">Import</button><input
+            type="file" id="import-file" accept=".json,application/json" hidden></div>
+      </header>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <section class="view current" id="view-overview">
+        <div class="backup-actions" aria-label="Back up your Bridge AI workspace">
+          <button class="outline tiny" type="button" data-backup="export">Export workspace</button>
+          <button class="outline tiny" type="button" data-backup="import">Import workspace</button>
+        </div>
+        <div class="hero">
+          <div class="hero-copy"><span class="eyebrow">BUILT FOR INTERNATIONAL STUDENTS</span>
+            <h1>Your next step starts <em>here.</em></h1>
+            <p>Understand the system. Discover career skills. Stay organized. Make college life easier to navigate, one
+              action at a time.</p><button class="primary" data-go="career" type="button">Explore your career path <span
+                aria-hidden="true">→</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="hero-ring ring1"></div>
+            <div class="hero-ring ring2"></div>
+            <div class="orb">✦</div><span class="orbit one">✧</span><span class="orbit two">✧</span>
+          </div>
+        </div>
+        <div class="stats">
+          <div class="stat"><span>Applications saved</span><strong id="stat-apps">0</strong><small>Track each
+              opportunity</small></div>
+          <div class="stat"><span>Open deadlines</span><strong id="stat-tasks">0</strong><small id="stat-urgent">Nothing
+              due soon</small></div>
+          <div class="stat"><span>Monthly balance</span><strong id="stat-budget">—</strong><small>From your budget
+              plan</small></div>
+        </div>
+        <div class="section-heading">
+          <h2>What do you want to do?</h2><span>Pick a tool to get started</span>
+        </div>
+        <div class="tiles">
+          <button class="tile" data-go="career" type="button"><span class="tile-icon violet">◈</span><strong>Compare
+              your skills</strong><small>Paste a job description and find skill gaps.</small><span
+              class="tile-link">Open Career Match ↗</span></button>
+          <button class="tile" data-go="applications" type="button"><span class="tile-icon blue">▤</span><strong>Track
+              job applications</strong><small>Save statuses and follow-up dates.</small><span class="tile-link">Open
+              Tracker ↗</span></button>
+          <button class="tile" data-go="assistant" type="button"><span class="tile-icon teal">✧</span><strong>Ask a
+              student question</strong><small>General answers with official references.</small><span
+              class="tile-link">Open Assistant ↗</span></button>
+        </div>
+        <div class="overview-columns">
+          <div>
+            <div class="section-heading">
+              <h2>Coming up</h2><button class="text-button" data-go="deadlines" type="button">Manage dates →</button>
+            </div>
+            <div class="panel" id="overview-deadlines"></div>
+          </div>
+          <div>
+            <div class="section-heading">
+              <h2>Why Bridge AI?</h2>
+            </div>
+            <div class="panel why">
+              <div class="why-icon">✓</div><strong>Useful, focused, and transparent</strong>
+              <p>Get actionable recommendations without pretending to predict hiring success or immigration eligibility.
+                Your personal records stay in this browser.</p><button class="text-button" data-go="resources"
+                type="button">Browse verified sources →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-career">
+        <div class="page-head"><span class="eyebrow">CAREER NAVIGATOR</span>
+          <h1>Turn job requirements into a plan.</h1>
+          <p>Compare what you already know with a real description or an illustrative example role.</p>
+        </div>
+        <div class="career-layout">
+          <form id="career-form" class="panel form-stack">
+            <div class="form-top">
+              <h3>1. Choose your target</h3><span class="mini-tag">Skill matching</span>
+            </div><label for="role-select">Example career role</label><select id="role-select">
+              <option value="custom">Custom job description</option>
+            </select><small class="helper">Choose an illustrative role or paste a real job posting. These examples are not live vacancies.</small>
+            <div class="role-preview" id="role-preview" hidden></div><label
+              for="job-description">Or paste job requirements</label><textarea id="job-description" rows="5"
+              maxlength="8000"
+              placeholder="Example: Seeking a Java developer familiar with SQL, Git, Spring Boot, REST APIs and testing..."></textarea><small
+              class="helper">A pasted description takes priority over the selected example. We scan for 25 known
+              skills.</small>
+            <div class="form-top">
+              <h3>2. Mark skills you have</h3><div class="form-top" style="margin:0;gap:15px"><button class="text-button" id="try-demo" type="button">Try demo</button><button class="text-button" id="clear-skills" type="button">Clear
+                all</button></div>
+            </div>
+            <div id="skill-pills" class="skill-pills" role="group" aria-label="Select skills you already know"></div>
+            <label for="custom-skills">Or enter skills (comma-separated)</label><input id="custom-skills" type="text"
+              maxlength="500" placeholder="e.g., Java, Git, SQL"><button class="primary full" type="submit">Analyze my
+              skill gaps →</button>
+          </form>
+          <div>
+            <div id="career-results" class="panel results-panel" aria-live="polite">
+              <div class="result-empty">
+                <div class="empty-glyph">◈</div>
+                <h3>Your career roadmap begins here</h3>
+                <p>Select your existing skills, choose a role or paste a job description, then run your match.</p>
+              </div>
+            </div>
+            <div class="info-strip"><strong>How is this AI?</strong>
+              <p>Skill extraction uses controlled natural-language term matching. The roadmap uses A* graph search over
+                prerequisite skills to find a lower-estimated-hours starter path. No LLM or live job feed is used.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-applications">
+        <div class="page-head"><span class="eyebrow">CAREER ORGANIZER</span>
+          <h1>Make every application count.</h1>
+          <p>Keep your applications, current status, and next follow-up in one private place.</p>
+        </div>
+        <div class="data-layout">
+          <form class="panel form-stack" id="application-form">
+            <h3>Add an application</h3><label for="app-company">Company or organization</label><input id="app-company"
+              required maxlength="90" placeholder="e.g., Example Company"><label for="app-title">Role /
+              position</label><input id="app-title" required maxlength="90"
+              placeholder="e.g., Software Engineering Intern"><label for="app-status">Status</label><select
+              id="app-status">
+              <option>Saved</option>
+              <option>Applied</option>
+              <option>Interview</option>
+              <option>Offer</option>
+              <option>Rejected</option>
+            </select><label for="app-date">Date added / applied</label><input id="app-date" type="date" required><label
+              for="app-followup">Follow-up date (optional)</label><input id="app-followup" type="date"><label
+              for="app-url">Job posting URL (optional)</label><input id="app-url" type="url" maxlength="400"
+              placeholder="https://example.com/careers"><label for="app-notes">Notes (optional)</label><textarea
+              id="app-notes" rows="3" maxlength="450"
+              placeholder="Contact name, interview prep, or next step"></textarea><button class="primary full"
+              type="submit">+ Save application</button>
+          </form>
+          <div class="panel list-panel">
+            <div class="panel-title">
+              <h3>My applications <span id="app-total"></span></h3><label class="filter-label" for="app-filter">Filter
+                <select id="app-filter">
+                  <option value="All">All</option>
+                  <option>Saved</option>
+                  <option>Applied</option>
+                  <option>Interview</option>
+                  <option>Offer</option>
+                  <option>Rejected</option>
+                </select></label>
+            </div>
+            <div id="application-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-deadlines">
+        <div class="page-head"><span class="eyebrow">ACADEMIC ORGANIZER</span>
+          <h1>Don't lose track of important dates.</h1>
+          <p>Add academic and personal tasks. Overdue and near-term items are highlighted.</p>
+        </div>
+        <div class="data-layout">
+          <form class="panel form-stack" id="deadline-form">
+            <h3>Add a deadline</h3><label for="task-title">Task name</label><input id="task-title" required
+              maxlength="90" placeholder="e.g., Submit AI project poster"><label for="task-date">Due date</label><input
+              id="task-date" type="date" required><label for="task-category">Category</label><select id="task-category">
+              <option>Assignment</option>
+              <option>Exam</option>
+              <option>Career</option>
+              <option>Personal</option>
+              <option>Financial</option>
+            </select><button class="primary full" type="submit">+ Add deadline</button>
+          </form>
+          <div class="panel list-panel">
+            <h3>My deadlines <span id="task-total"></span></h3>
+            <div id="task-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-budget">
+        <div class="page-head"><span class="eyebrow">MONEY BASICS</span>
+          <h1>Know where your money goes.</h1>
+          <p>Enter approximate monthly numbers to estimate what's left after expenses. No bank connection needed.</p>
+        </div>
+        <div class="budget-layout">
+          <form class="panel form-stack" id="budget-form">
+            <h3>Your monthly budget (USD)</h3><label for="income">Take-home income</label><input type="number" min="0"
+              max="10000000" step="0.01" id="income" required placeholder="0.00"><label for="rent">Rent &
+              utilities</label><input type="number" min="0" max="10000000" step="0.01" id="rent" required
+              placeholder="0.00"><label for="food">Groceries & food</label><input type="number" min="0" max="10000000"
+              step="0.01" id="food" required placeholder="0.00"><label for="transport">Transportation</label><input
+              type="number" min="0" max="10000000" step="0.01" id="transport" required placeholder="0.00"><label
+              for="tuition">Tuition / school payments</label><input type="number" min="0" max="10000000" step="0.01"
+              id="tuition" required placeholder="0.00"><label for="other">Other expenses</label><input type="number"
+              min="0" max="10000000" step="0.01" id="other" required placeholder="0.00"><button class="primary full"
+              type="submit">Save my budget</button>
+          </form>
+          <div>
+            <div id="budget-results" class="panel budget-results" aria-live="polite"></div>
+            <div class="info-strip"><strong>Educational tool only.</strong>
+              <p>This is simple arithmetic using values you provide. It does not access bank accounts, calculate credit
+                scores, or give individualized financial advice. <a
+                  href="https://www.consumerfinance.gov/consumer-tools/" target="_blank" rel="noopener noreferrer">CFPB
+                  money resources ↗</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-assistant">
+        <div class="page-head"><span class="eyebrow">STUDENT QUESTIONS</span>
+          <h1>Find a trustworthy starting point.</h1>
+          <p>Ask about college, career, money, or deadlines and get a relevant explanation with a source to verify.</p>
+        </div>
+        <div class="chat-layout">
+          <div class="chat-panel">
+            <div class="chat-title"><span class="tile-icon violet">✧</span>
+              <div><strong>Bridge AI Resource Assistant</strong><small>TF-IDF retrieval from curated content · Not a
+                  generative chatbot</small></div>
+            </div>
+            <div class="messages" id="messages" aria-live="polite">
+              <div class="message assistant">
+                <p>Hi! I can help you find starting-point answers about credit hours, budgeting, job preparation,
+                  deadlines, and more. Important decisions should be verified with official offices.</p>
+              </div>
+            </div>
+            <form id="chat-form" class="chat-form"><input type="text" id="chat-input" required maxlength="500"
+                placeholder="Ask a question..." aria-label="Ask Bridge AI"><button class="primary" type="submit">Ask
+                →</button></form>
+          </div>
+          <div class="suggestions">
+            <h3>Try asking</h3><button class="suggest" type="button" data-prompt="How do credit hours work?">How do
+              credit hours work? →</button><button class="suggest" type="button"
+              data-prompt="How can I improve my credit score?">How can I improve my credit score? →</button><button
+              class="suggest" type="button" data-prompt="How do I prepare for an internship?">How do I prepare for an
+              internship? →</button><button class="suggest" type="button"
+              data-prompt="Can an F-1 student work off campus?">Can an F-1 student work off campus? →</button>
+            <p class="note">Answers are selected from a small curated library and may be incomplete or outdated. We do
+              not determine visa eligibility, degree progress, or financial outcomes.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="view-resources">
+        <div class="page-head"><span class="eyebrow">TRUSTED LINKS</span>
+          <h1>Know where to find the real answer.</h1>
+          <p>Official education, government, university, and career references. Some examples are specific to Northern
+            Kentucky University.</p>
+        </div>
+        <div class="resource-grid" id="resource-grid"></div>
+        <div class="info-strip space-top"><strong>For schools other than NKU:</strong>
+          <p>Contact your own international student office, advisor, career center, and university catalog. University
+            policies and contact details vary.</p>
+        </div>
+      </section>
+      <footer>Bridge AI · CSC 425 · Yunish Bogati & Abhishek Siwakoti · Local-first prototype · Not legal, immigration,
+        or financial advice.</footer>
+    </main>
+  </div>
+  <script>
+/* Bridge AI curated data. Job templates are illustrative, NOT live vacancies. */
+(function (global) {
+  'use strict';
+  const SKILLS = [
+    {id:'html',label:'HTML',aliases:['html5'],hours:8,prereqs:[],category:'Web'},
+    {id:'css',label:'CSS',aliases:['css3','cascading style sheets'],hours:12,prereqs:['html'],category:'Web'},
+    {id:'javascript',label:'JavaScript',aliases:['js','ecmascript'],hours:24,prereqs:['html'],category:'Web'},
+    {id:'react',label:'React',aliases:['react.js','reactjs'],hours:32,prereqs:['javascript'],category:'Web'},
+    {id:'typescript',label:'TypeScript',aliases:['ts'],hours:18,prereqs:['javascript'],category:'Web'},
+    {id:'node',label:'Node.js',aliases:['nodejs','node js'],hours:22,prereqs:['javascript'],category:'Web'},
+    {id:'java',label:'Java',aliases:['core java'],hours:28,prereqs:[],category:'Development'},
+    {id:'python',label:'Python',aliases:['python3'],hours:24,prereqs:[],category:'Development'},
+    {id:'sql',label:'SQL',aliases:['mysql','postgresql','postgres','structured query language'],hours:18,prereqs:[],category:'Data'},
+    {id:'git',label:'Git',aliases:['github','version control'],hours:8,prereqs:[],category:'Development'},
+    {id:'rest',label:'REST APIs',aliases:['rest api','restful api','restful','api development','rest apis'],hours:18,prereqs:[],category:'Development'},
+    {id:'spring',label:'Spring Boot',aliases:['springboot','spring framework'],hours:30,prereqs:['java'],category:'Development'},
+    {id:'testing',label:'Software Testing',aliases:['unit testing','junit','pytest','test automation','software testing'],hours:14,prereqs:[],category:'Development'},
+    {id:'linux',label:'Linux',aliases:['ubuntu','unix'],hours:14,prereqs:[],category:'Infrastructure'},
+    {id:'docker',label:'Docker',aliases:['containerization','containers'],hours:16,prereqs:['linux'],category:'Infrastructure'},
+    {id:'aws',label:'AWS',aliases:['amazon web services','cloud computing'],hours:28,prereqs:[],category:'Infrastructure'},
+    {id:'networking',label:'Networking',aliases:['tcp/ip','tcp ip','network troubleshooting','dns','computer networks'],hours:18,prereqs:[],category:'Infrastructure'},
+    {id:'troubleshooting',label:'IT Troubleshooting',aliases:['technical support','help desk','it support','troubleshooting'],hours:16,prereqs:[],category:'Infrastructure'},
+    {id:'excel',label:'Excel',aliases:['microsoft excel','spreadsheets'],hours:10,prereqs:[],category:'Data'},
+    {id:'statistics',label:'Statistics',aliases:['statistical analysis','probability'],hours:18,prereqs:[],category:'Data'},
+    {id:'pandas',label:'Pandas',aliases:['pandas library'],hours:16,prereqs:['python'],category:'Data'},
+    {id:'powerbi',label:'Power BI',aliases:['powerbi','data visualization','tableau'],hours:18,prereqs:['excel'],category:'Data'},
+    {id:'machinelearning',label:'Machine Learning',aliases:['ml','scikit learn','scikit-learn'],hours:38,prereqs:['python','statistics'],category:'Data'},
+    {id:'communication',label:'Communication',aliases:['written communication','teamwork','collaboration'],hours:12,prereqs:[],category:'Professional'},
+    {id:'datastructures',label:'Data Structures',aliases:['algorithms','dsa','data structures and algorithms'],hours:26,prereqs:[],category:'Development'}
+  ];
+  const ROLES = [
+    {id:'swe',title:'Software Engineering Intern',skills:['java','python','git','sql','rest','testing','datastructures','communication']},
+    {id:'frontend',title:'Frontend Developer Intern',skills:['html','css','javascript','react','git','rest','communication']},
+    {id:'backend',title:'Java Backend Intern',skills:['java','spring','sql','git','rest','testing','docker']},
+    {id:'data',title:'Junior Data Analyst',skills:['excel','sql','statistics','python','pandas','powerbi','communication']},
+    {id:'support',title:'Campus IT Support Assistant',skills:['troubleshooting','networking','linux','communication','git']}
+  ];
+  const RESOURCES = [
+    {title:'NKU International Student and Scholar Services',domain:'nku.edu',category:'Immigration & campus',description:'School-specific guidance on international student processes, including work authorization.',url:'https://www.nku.edu/international-students/'},
+    {title:'Study in the States',domain:'studyinthestates.dhs.gov',category:'Immigration & campus',description:'U.S. government student-status and training guidance.',url:'https://studyinthestates.dhs.gov/students'},
+    {title:'NKU Career Services',domain:'nku.edu',category:'Career',description:'Resume help, internships, advising, career fairs, and Handshake.',url:'https://www.nku.edu/career-services/students/'},
+    {title:'NKU Internships & Co-ops',domain:'nku.edu',category:'Career',description:'Official university overview of student internships and co-ops.',url:'https://www.nku.edu/career-services/students/coops-internships/'},
+    {title:'O*NET Software Developer Skills',domain:'onetonline.org',category:'Career',description:'Occupation research and employer-demanded technical skills. Not a live job board.',url:'https://www.onetonline.org/link/demand/15-1252.00'},
+    {title:'CFPB Money Education',domain:'consumerfinance.gov',category:'Money basics',description:'Understand credit cards, credit scores, saving, and financial choices.',url:'https://www.consumerfinance.gov/consumer-tools/'},
+    {title:'NKU Undergraduate Catalog',domain:'catalog.nku.edu',category:'Academics',description:'Look up current program information and course descriptions.',url:'https://catalog.nku.edu/'}
+  ];
+  const KNOWLEDGE = [
+    {title:'Credit hours and course load',prompts:['How do credit hours work?','What does full time enrollment mean?'],terms:'credit credits class course semester schedule hours load fulltime full time enrollment credit-hour',answer:'Credits measure academic coursework. Many semester classes are 3 credits, but courses and degree requirements vary. If you are an F-1 student, consult your DSO before reducing enrollment or dropping a course; this tool does not determine your required course load.',url:'https://www.nku.edu/international-students/',source:'NKU ISSS'},
+    {title:'F-1, CPT and OPT questions',prompts:['Can I work off campus on F-1?','How do CPT and OPT work?'],terms:'f1 f-1 dso sevis status visa immigration cpt opt employment authorization work off campus practical training reduced course load rcl',answer:'Employment and enrollment permissions depend on your specific immigration record, timing, and authorization. Ask your school’s Designated School Official (DSO) before starting an internship, changing enrollment, or working off campus. Use official U.S. government guidance as a starting point.',url:'https://studyinthestates.dhs.gov/students',source:'Study in the States'},
+    {title:'Student budgets',prompts:['How can I make a monthly budget?','How can I save as a student?'],terms:'budget rent income expenses cost spend spending saving transportation groceries money monthly finances budget planner',answer:'Start with monthly take-home income. Subtract housing, groceries, transportation, tuition payments, and other planned expenses. Review the remaining balance and adjust discretionary spending. Use Bridge AI’s Budget Planner for a quick private estimate.',url:'https://www.consumerfinance.gov/consumer-tools/',source:'CFPB'},
+    {title:'Credit cards and credit scores',prompts:['How does a credit card work?','How do I improve my credit score?'],terms:'credit card score balance interest apr payment statement due date late payment utilization credit report cards debt',answer:'Credit cards are borrowed money and may charge interest. Pay at least the required amount on time, and ideally pay the statement balance in full when possible. Your issuer’s exact due date and terms matter. For more detail, read the CFPB guidance; this is general education, not individual financial advice.',url:'https://www.consumerfinance.gov/consumer-tools/credit-cards/',source:'CFPB'},
+    {title:'Preparing for internships',prompts:['How do I prepare for an internship?','Where can I find jobs?'],terms:'internship career jobs resume cv interview applications job search handshake portfolio cover letter co op',answer:'Build a résumé that shows measurable projects, tailor it to each posting, prepare for interviews, and track applications. NKU Career Services offers résumé reviews, advising, and internship resources. International students should confirm required work authorization with ISSS before accepting or beginning work.',url:'https://www.nku.edu/career-services/students/',source:'NKU Career Services'},
+    {title:'Technical skill gaps',prompts:['Which skills should I learn for a software internship?','How do I compare my skills to a job?'],terms:'skills career match job description learn roadmap missing requirements javascript java python react git sql docker developer data analyst',answer:'Open Career Match, select an example role or paste a job description, and choose the skills you already know. Bridge AI extracts recognizable skill terms and computes a coverage score, then uses a prerequisite graph to suggest a small learning plan. Scores are not employment probabilities.',url:'https://www.onetonline.org/link/demand/15-1252.00',source:'O*NET'},
+    {title:'Assignments and important dates',prompts:['How do I organize assignment deadlines?','How do I remember an interview follow up?'],terms:'deadline due exam assignment task planner reminder date calendar follow up track schedule',answer:'Use Deadlines to add a due date and mark tasks complete. Career Tracker also records job follow-ups. Items are saved only in this browser; Bridge AI does not send notifications or sync with your school calendar.',url:'https://www.nku.edu/',source:'NKU'},
+    {title:'Scholarships and tuition',prompts:['Where do I ask about scholarships?','How can I check tuition costs?'],terms:'scholarship funding aid tuition grants payment fee bursar student accounts money financial aid',answer:'Funding rules vary by scholarship, academic load, and individual student. Check your university’s official financial aid and student account offices before changing enrollment or making payment assumptions.',url:'https://www.nku.edu/',source:'NKU'},
+    {title:'Belonging and student support',prompts:['I feel homesick. Where can I connect?','How do I meet other students?'],terms:'homesick lonely stress belonging friends community club connection international students mental wellbeing support',answer:'Student organizations, campus events, and international student services are ways to build community. If you need personal support, contact your school’s student support or counseling services. You are not limited to dealing with adjustment challenges alone.',url:'https://www.nku.edu/international-students/',source:'NKU ISSS'}
+  ];
+  global.BridgeData={SKILLS,ROLES,RESOURCES,KNOWLEDGE};
+  if(typeof module!=='undefined'&&module.exports)module.exports=global.BridgeData;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+  <script>
+/* Deterministic browser-side algorithms, independently testable in Node. */
+(function(global){
+ 'use strict';
+ const stop=new Set('a an and are as at be can could do for from how i in into is it me my of on or our should that the their there these this to us we what when where which why with you your want need about'.split(' '));
+ const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9+#.\s/-]/g,' ').replace(/\s+/g,' ').trim();
+ const tokens=s=>norm(s).split(/[\s/-]+/).filter(x=>x&&!stop.has(x)&&x.length>1);
+ function detectSkills(text,skills){
+   const plain=` ${norm(text)} `;
+   return skills.filter(s=>[s.label,...(s.aliases||[])].some(alias=>{
+     const needle=norm(alias).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+     return new RegExp(`(^|[^a-z0-9])${needle}(?=$|[^a-z0-9])`,'i').test(plain);
+   })).map(s=>s.id);
+ }
+ function matchSkills(required,owned){
+   const req=[...new Set(required)], have=new Set(owned),matched=req.filter(x=>have.has(x)),missing=req.filter(x=>!have.has(x));
+   return {required:req,matched,missing,coverage:req.length?Math.round(100*matched.length/req.length):null};
+ }
+ // A* over learned-skill subsets: find a minimum-estimated-hours route to ANY 3 missing
+ // job skills (or fewer when less than 3 are missing). Skill-hour estimates are illustrative.
+ function learningRoadmap(missingIds,ownedIds,skillCatalog,goalCount=3){
+   const byId=new Map(skillCatalog.map(s=>[s.id,s]));
+   const owned=new Set(ownedIds);
+   const targets=[...new Set(missingIds)].filter(id=>byId.has(id)&&!owned.has(id));
+   const targetGoal=Math.min(Math.max(0,goalCount),targets.length);
+   if(!targetGoal)return {steps:[],hours:0,goal:0,totalTargets:targets.length,remaining:targets};
+   const relevant=new Set();
+   function include(id){if(owned.has(id)||relevant.has(id)||!byId.has(id))return;relevant.add(id);byId.get(id).prereqs.forEach(include)}
+   targets.forEach(include);
+   // Keep the state small and predictable even if skill catalog grows.
+   if(relevant.size>22)throw Error('Too many roadmap skills; select fewer target skills.');
+   const ids=[...relevant],indices=new Map(ids.map((id,i)=>[id,i]));
+   const isLearned=(mask,id)=>owned.has(id)||(indices.has(id)&&!!(mask&(1<<indices.get(id))));
+   const countTargets=mask=>targets.reduce((n,id)=>n+(isLearned(mask,id)?1:0),0);
+   const heuristic=mask=>{
+     const left=targetGoal-countTargets(mask);if(left<=0)return 0;
+     return targets.filter(id=>!isLearned(mask,id)).map(id=>byId.get(id).hours).sort((a,b)=>a-b).slice(0,left).reduce((a,b)=>a+b,0);
+   };
+   const open=[{mask:0,g:0,f:heuristic(0),path:[]}],best=new Map([[0,0]]);
+   for(let n=0;n<150000&&open.length;n++){
+     open.sort((a,b)=>a.f-b.f||a.g-b.g||a.path.join('|').localeCompare(b.path.join('|')));
+     const current=open.shift();
+     if(current.g!==best.get(current.mask))continue;
+     if(countTargets(current.mask)>=targetGoal){
+       return {steps:current.path.map(id=>byId.get(id)),hours:current.g,goal:targetGoal,totalTargets:targets.length,remaining:targets.filter(id=>!isLearned(current.mask,id))};
+     }
+     for(const id of ids){
+       if(isLearned(current.mask,id))continue;
+       const skill=byId.get(id);
+       if(!skill.prereqs.every(pre=>isLearned(current.mask,pre)))continue;
+       const next=current.mask|(1<<indices.get(id)),g=current.g+skill.hours;
+       if(g>=(best.get(next)??Infinity))continue;
+       best.set(next,g);open.push({mask:next,g,f:g+heuristic(next),path:[...current.path,id]});
+     }
+   }
+   return {steps:[],hours:0,goal:targetGoal,totalTargets:targets.length,remaining:targets,error:'No learning path available'};
+ }
+  // Fixed alphabetical baseline for apples-to-apples comparison with A*.
+  // Both strategies pick up to goalCount missing target skills and include prerequisites.
+  // Costs are hand-estimated educational hours, not measured training time.
+  function alphabeticalRoadmap(missingIds,ownedIds,skillCatalog,goalCount=3){
+    const byId=new Map(skillCatalog.map(s=>[s.id,s]));
+    const owned=new Set(ownedIds);
+    const selected=[...new Set(missingIds)]
+      .filter(id=>byId.has(id)&&!owned.has(id))
+      .sort((a,b)=>byId.get(a).label.localeCompare(byId.get(b).label))
+      .slice(0,Math.max(0,goalCount));
+    const have=new Set(owned),steps=[];
+    const include=id=>{
+      if(have.has(id))return;
+      const skill=byId.get(id);
+      if(!skill)throw Error(`Unknown prerequisite: ${id}`);
+      skill.prereqs.forEach(include);
+      have.add(id);
+      steps.push(skill);
+    };
+    selected.forEach(include);
+    return {steps,hours:steps.reduce((total,s)=>total+s.hours,0),goal:selected.length};
+  }
+
+ function searchKnowledge(question,items){
+   const docs=items.map(k=>tokens([k.title,k.terms,...k.prompts].join(' ')));
+   const query=[...new Set(tokens(question))];
+   if(!query.length)return null;
+   const docfreq=new Map();docs.forEach(d=>[...new Set(d)].forEach(t=>docfreq.set(t,(docfreq.get(t)||0)+1)));
+   const idf=t=>Math.log(1+(items.length+1)/(1+(docfreq.get(t)||0)));
+   const calc=d=>{
+     const tf=new Map();d.forEach(t=>tf.set(t,(tf.get(t)||0)+1));
+     const denom=Math.sqrt([...tf].reduce((sum,[t,c])=>sum+(c*idf(t))**2,0));
+     return {tf,denom};
+   };
+   const q=calc(query);let choice=null;
+   docs.forEach((d,i)=>{
+     const v=calc(d);let dot=0;
+     for(const [t,count] of q.tf)dot+=count*idf(t)*((v.tf.get(t)||0)*idf(t));
+     const score=(q.denom&&v.denom)?dot/(q.denom*v.denom):0;
+     if(!choice||score>choice.score)choice={item:items[i],score};
+   });
+   return choice&&choice.score>=0.12?choice:null;
+ }
+ function dateDifference(date,today){
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return null;
+   const a=Date.parse(date+'T12:00:00Z'),b=Date.parse(today+'T12:00:00Z');
+   if(Number.isNaN(a)||Number.isNaN(b))return null;
+   return Math.round((a-b)/86400000);
+ }
+ const api={norm,tokens,detectSkills,matchSkills,learningRoadmap,alphabeticalRoadmap,searchKnowledge,dateDifference};
+ global.BridgeEngine=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof window!=='undefined'?window:globalThis);
+
+</script>
+  <script>
+/* Bridge AI local-first single-page application. No network or API keys required. */
+(()=>{
+  'use strict';
+  const E=window.BridgeEngine,D=window.BridgeData;
+  if(!E||!D){document.body.textContent='Bridge AI could not load its local data or engine. Please unzip all files together.';return}
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safeUrl=value=>{try{const u=new URL(String(value));return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};
+  const isoToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  const currency=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+  const STORE='bridge-ai-workspace-v1';
+  const fresh=()=>({applications:[],deadlines:[],budget:null,skills:[],customSkills:''});
+  function sanitize(raw){
+    const out=fresh();if(!raw||typeof raw!=='object')return out;
+    const strings=(o,k,max=200)=>String(o?.[k]??'').slice(0,max);
+    const isDate=x=>/^\d{4}-\d{2}-\d{2}$/.test(x);
+    if(Array.isArray(raw.applications))out.applications=raw.applications.slice(0,500).filter(x=>x&&typeof x==='object').map(x=>({id:strings(x,'id',80)||uid(),company:strings(x,'company',90),title:strings(x,'title',90),status:['Saved','Applied','Interview','Offer','Rejected'].includes(x.status)?x.status:'Saved',date:isDate(x.date)?x.date:isoToday(),followup:isDate(x.followup)?x.followup:'',url:safeUrl(x.url),notes:strings(x,'notes',450)})).filter(x=>x.company&&x.title);
+    if(Array.isArray(raw.deadlines))out.deadlines=raw.deadlines.slice(0,500).filter(x=>x&&typeof x==='object').map(x=>({id:strings(x,'id',80)||uid(),title:strings(x,'title',90),date:isDate(x.date)?x.date:isoToday(),category:['Assignment','Exam','Career','Personal','Financial'].includes(x.category)?x.category:'Personal',done:!!x.done})).filter(x=>x.title);
+    if(raw.budget&&typeof raw.budget==='object'){
+      const b={};for(const k of ['income','rent','food','transport','tuition','other']){let v=Number(raw.budget[k]);b[k]=Number.isFinite(v)&&v>=0&&v<=1e7?v:0}out.budget=b;
+    }
+    if(Array.isArray(raw.skills))out.skills=[...new Set(raw.skills.filter(s=>typeof s==='string'&&D.SKILLS.some(k=>k.id===s)))];
+    out.customSkills=strings(raw,'customSkills',500);
+    return out;
+  }
+  function uid(){return `b-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,9)}`}
+  let state=fresh();
+  try{const raw=localStorage.getItem(STORE);if(raw)state=sanitize(JSON.parse(raw))}catch(err){console.warn('Could not read saved workspace:',err)}
+  function save(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(err){notice('Browser storage is unavailable. Export your data to save a copy.',true)}}
+  let noticeTimer;
+  function notice(message,error=false){const n=$('#notice');n.textContent=message;n.className=`notice${error?' error':''}`;n.hidden=false;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>n.hidden=true,5500)}
+  const bySkill=new Map(D.SKILLS.map(s=>[s.id,s]));
+  function view(name){
+    if(!$('#view-'+name))return;
+    $$('.view').forEach(v=>v.classList.toggle('current',v.id==='view-'+name));
+    $$('.nav').forEach(b=>{const yes=b.dataset.view===name;b.classList.toggle('active',yes);if(yes)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    $('#crumb').textContent=name.replace(/-/g,' ').toUpperCase();
+    if(location.hash!=='#'+name)history.replaceState(null,'','#'+name);
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+  $$('.nav').forEach(btn=>btn.addEventListener('click',()=>view(btn.dataset.view)));
+  $$('[data-go]').forEach(btn=>btn.addEventListener('click',()=>view(btn.dataset.go)));
+  window.addEventListener('hashchange',()=>view(location.hash.substring(1)||'overview'));
+  function renderOverview(){
+    $('#stat-apps').textContent=String(state.applications.length);
+    const open=state.deadlines.filter(t=>!t.done);
+    $('#stat-tasks').textContent=String(open.length);
+    const today=isoToday();
+    const urgent=open.filter(t=>{const d=E.dateDifference(t.date,today);return d!==null&&d<=7});
+    $('#stat-urgent').textContent=urgent.length?`${urgent.length} due within 7 days or overdue`:'Nothing due soon';
+    $('#stat-budget').textContent=state.budget?currency(state.budget.income-['rent','food','transport','tuition','other'].reduce((sum,k)=>sum+state.budget[k],0)):'—';
+    const upcoming=[...open].sort((a,b)=>a.date.localeCompare(b.date)).slice(0,4);
+    $('#overview-deadlines').innerHTML=upcoming.length?upcoming.map(t=>`<div class="task"><div class="task-info"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.date)}</small></div>${dateBadge(t.date)}</div>`).join(''):'<p class="empty">No upcoming deadlines yet. Add an assignment, interview, or important personal date to get started.</p>';
+  }
+  function dateBadge(date){const d=E.dateDifference(date,isoToday());if(d===null)return '';
+    return d<0?'<span class="task-status overdue">Overdue</span>':d===0?'<span class="task-status soon">Today</span>':d<=7?`<span class="task-status soon">${d}d left</span>`:`<span class="task-status">${d}d left</span>`;
+  }
+  function initCareer(){
+    $('#role-select').innerHTML='<option value="custom">Custom job description</option>'+D.ROLES.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
+    $('#skill-pills').innerHTML=D.SKILLS.map(s=>`<button class="skill-pill${state.skills.includes(s.id)?' selected':''}" data-skill="${esc(s.id)}" type="button" aria-pressed="${state.skills.includes(s.id)}">${esc(s.label)}</button>`).join('');
+    $('#skill-pills').addEventListener('click',evt=>{const btn=evt.target.closest('[data-skill]');if(!btn)return;const id=btn.dataset.skill;state.skills=state.skills.includes(id)?state.skills.filter(x=>x!==id):[...state.skills,id];btn.classList.toggle('selected',state.skills.includes(id));btn.setAttribute('aria-pressed',String(state.skills.includes(id)));save()});
+    const preview=$('#role-preview');
+    function renderRolePreview(){
+      const r=D.ROLES.find(x=>x.id===$('#role-select').value);
+      if(!r){preview.hidden=true;preview.textContent='';return}
+      preview.hidden=false;
+      preview.textContent=`Illustrative ${r.title} posting. Skills: ${r.skills.map(id=>bySkill.get(id)?.label||id).join(', ')}. Collaborate on projects and communicate progress. This is a learning example, not an active vacancy.`;
+    }
+    $('#role-select').addEventListener('change',renderRolePreview);
+    // Present the Java Backend example visible in the reference screenshot.
+    $('#role-select').value='backend';
+    renderRolePreview();
+    $('#try-demo').addEventListener('click',()=>{
+      $('#role-select').value='backend';renderRolePreview();
+      $('#job-description').value='Java, Spring Boot, SQL, Git, REST APIs, Software Testing, and Docker';
+      state.skills=['java','sql','git'];state.customSkills='';
+      $('#custom-skills').value='';
+      $$('.skill-pill').forEach(b=>{const yes=state.skills.includes(b.dataset.skill);b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});
+      save();analyzeCareer();notice('Loaded the Java Backend demo example.');
+    });
+    $('#custom-skills').value=state.customSkills;
+    $('#custom-skills').addEventListener('change',()=>{state.customSkills=$('#custom-skills').value;save()});
+    $('#clear-skills').addEventListener('click',()=>{state.skills=[];$('#custom-skills').value='';state.customSkills='';$$('.skill-pill').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});save();notice('Selected skills cleared.')});
+    $('#career-form').addEventListener('submit',event=>{event.preventDefault();analyzeCareer()});
+  }
+  function tags(ids,missing=false){return ids.length?ids.map(id=>`<span class="result-tag${missing?' missing':''}">${esc(bySkill.get(id)?.label||id)}</span>`).join(''):'<span class="empty">None identified</span>'}
+  function analyzeCareer(){
+    const role=D.ROLES.find(r=>r.id===$('#role-select').value);
+    const pasted=$('#job-description').value.trim();
+    if(!pasted&&!role){notice('Choose an example role or paste a job description.',true);return}
+    const required=pasted?E.detectSkills(pasted,D.SKILLS):role.skills;
+    if(!required.length){$('#career-results').innerHTML='<div class="warning">No recognizable skills found. Try a more detailed description using terms such as Java, SQL, Git, or React. This prototype recognizes 25 predefined skills only.</div>';return}
+    const custom=$('#custom-skills').value.trim();state.customSkills=custom;
+    const owned=[...new Set([...state.skills,...E.detectSkills(custom,D.SKILLS)])];save();
+    const match=E.matchSkills(required,owned);
+    const title=pasted?'Your pasted job description':role.title;
+    let roadmap;
+    try{roadmap=E.learningRoadmap(match.missing,owned,D.SKILLS,3)}catch(error){roadmap={error:error.message,steps:[],hours:0,remaining:match.missing}}
+    const steps=roadmap.steps||[];
+    const html=`<div class="score-header"><div class="score-circle">${match.coverage}%</div><div><h3>${esc(title)}</h3><p>${match.matched.length} of ${required.length} recognized requirements matched. This score measures keyword coverage, not job readiness or probability of being hired.</p></div></div>
+       <div class="progress-track" aria-label="Skill coverage ${match.coverage} percent"><div class="progress-fill" style="width:${match.coverage}%"></div></div>
+       <div class="result-section"><h4>Skills you already have (${match.matched.length})</h4><div class="result-tags">${tags(match.matched)}</div></div>
+       <div class="result-section"><h4>Missing skills (${match.missing.length})</h4><div class="result-tags">${tags(match.missing,true)}</div></div>
+       <div class="result-section"><h4>Suggested next learning steps</h4>${roadmap.error?`<p class="warning">${esc(roadmap.error)}</p>`:steps.length?`<p>An A* search finds a lower-estimated-hours sequence to learn up to three missing target skills, including prerequisites.</p><div class="steps">${steps.map((s,i)=>`<div class="step"><span class="step-no">${i+1}</span><div><strong>${esc(s.label)}</strong><small>${match.missing.includes(s.id)?'Target requirement':'Prerequisite for a target skill'}</small></div><span class="estimate">~${s.hours} hrs</span></div>`).join('')}</div><p><strong>Estimated study time: ${roadmap.hours} hours.</strong> Estimates are illustrative, not personalized.</p>`:'<p>No gaps identified among the recognized skill terms. Try another posting to discover new goals.</p>'}${roadmap.remaining?.length?`<p>Other requirements to tackle later: ${esc(roadmap.remaining.map(id=>bySkill.get(id)?.label||id).join(', '))}.</p>`:''}</div>
+       <div class="result-section"><p>For broader occupation research, see <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer">O*NET ↗</a>. Many job requirements (degrees, experience, authorization, and soft skills) are not included in this score.</p></div>`;
+    $('#career-results').innerHTML=html;
+  }
+  function renderApplications(){
+    const filter=$('#app-filter').value;
+    const items=state.applications.filter(a=>filter==='All'||a.status===filter).sort((a,b)=>b.date.localeCompare(a.date));
+    $('#app-total').textContent=`(${state.applications.length})`;
+    $('#application-list').innerHTML=items.length?items.map(a=>`<article class="app-card"><div><h4>${esc(a.company)}</h4><p>${esc(a.title)}</p><p class="app-meta">Added: ${esc(a.date)}${a.followup?' · Follow up: '+esc(a.followup):''}</p>${a.notes?`<p class="app-notes">${esc(a.notes)}</p>`:''}${a.url?`<a class="link-small" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer">View posting ↗</a>`:''}</div><div class="app-actions"><label class="filter-label">Status <select data-app-status="${esc(a.id)}" aria-label="Update ${esc(a.company)} application status">${['Saved','Applied','Interview','Offer','Rejected'].map(st=>`<option${st===a.status?' selected':''}>${st}</option>`).join('')}</select></label>${a.followup?dateBadge(a.followup):''}<button class="delete" type="button" data-delete-app="${esc(a.id)}">Delete</button></div></article>`).join(''):'<p class="empty">No applications found. Add your first opportunity on the left.</p>';
+  }
+  function initApplications(){
+    $('#app-date').value=isoToday();$('#app-filter').addEventListener('change',renderApplications);
+    $('#application-form').addEventListener('submit',e=>{
+      e.preventDefault();const val=id=>$(id).value.trim();
+      const entry={id:uid(),company:val('#app-company').slice(0,90),title:val('#app-title').slice(0,90),status:val('#app-status'),date:val('#app-date'),followup:val('#app-followup'),url:safeUrl(val('#app-url')),notes:val('#app-notes').slice(0,450)};
+      if(!entry.company||!entry.title||!entry.date){notice('Company, title and date are required.',true);return}
+      if(val('#app-url')&&!entry.url){notice('Please use an http or https job posting URL.',true);return}
+      state.applications.unshift(entry);save();$('#application-form').reset();$('#app-date').value=isoToday();renderApplications();renderOverview();notice('Application saved to this browser.')
+    });
+    $('#application-list').addEventListener('change',e=>{const btn=e.target.closest('[data-app-status]');if(!btn)return;const a=state.applications.find(x=>x.id===btn.dataset.appStatus);if(a){a.status=btn.value;save();renderApplications()}});
+    $('#application-list').addEventListener('click',e=>{const btn=e.target.closest('[data-delete-app]');if(!btn)return;if(!window.confirm('Delete this application?'))return;state.applications=state.applications.filter(a=>a.id!==btn.dataset.deleteApp);save();renderApplications();renderOverview()});
+  }
+  function renderDeadlines(){
+    const items=[...state.deadlines].sort((a,b)=>Number(a.done)-Number(b.done)||a.date.localeCompare(b.date));
+    $('#task-total').textContent=`(${items.length})`;
+    $('#task-list').innerHTML=items.length?items.map(t=>`<div class="task${t.done?' completed':''}"><input type="checkbox" data-task-check="${esc(t.id)}" aria-label="Mark ${esc(t.title)} complete" ${t.done?'checked':''}><div class="task-info"><strong>${esc(t.title)}</strong><small>${esc(t.category)} · ${esc(t.date)}</small></div>${t.done?'<span class="task-status">Done</span>':dateBadge(t.date)}<button class="delete" type="button" data-delete-task="${esc(t.id)}" aria-label="Delete ${esc(t.title)}">Delete</button></div>`).join(''):'<p class="empty">No deadlines saved yet. Add an assignment or an important date.</p>';
+  }
+  function initDeadlines(){
+    $('#task-date').value=isoToday();
+    $('#deadline-form').addEventListener('submit',e=>{e.preventDefault();const title=$('#task-title').value.trim();const date=$('#task-date').value;if(!title||!date)return;
+      state.deadlines.push({id:uid(),title:title.slice(0,90),date,category:$('#task-category').value,done:false});save();$('#deadline-form').reset();$('#task-date').value=isoToday();renderDeadlines();renderOverview();notice('Deadline saved.')
+    });
+    $('#task-list').addEventListener('change',e=>{const input=e.target.closest('[data-task-check]');if(!input)return;const task=state.deadlines.find(t=>t.id===input.dataset.taskCheck);if(task){task.done=input.checked;save();renderDeadlines();renderOverview()}});
+    $('#task-list').addEventListener('click',e=>{const b=e.target.closest('[data-delete-task]');if(!b)return;if(!window.confirm('Delete this deadline?'))return;state.deadlines=state.deadlines.filter(t=>t.id!==b.dataset.deleteTask);save();renderDeadlines();renderOverview()})
+  }
+  function renderBudget(){
+    const b=state.budget,box=$('#budget-results');
+    if(!b){box.innerHTML='<div class="result-empty"><div class="empty-glyph">◉</div><h3>Make your monthly budget</h3><p>Enter estimated monthly income and expenses. Your numbers remain in this browser.</p></div>';return}
+    const keys=['rent','food','transport','tuition','other'];
+    const labels={rent:'Rent & utilities',food:'Food & groceries',transport:'Transportation',tuition:'Tuition & school',other:'Other expenses'};
+    const total=keys.reduce((s,k)=>s+b[k],0),remainder=b.income-total,used=b.income>0?Math.min(100,100*total/b.income):(total>0?100:0);
+    box.innerHTML=`<h3>Monthly picture</h3><div class="budget-head"><div class="budget-metric"><span>Total planned spending</span><strong>${currency(total)}</strong></div><div class="budget-metric${remainder<0?' negative':''}"><span>Amount remaining</span><strong>${currency(remainder)}</strong></div></div><div class="budget-bar" aria-label="${Math.round(used)} percent of monthly income allocated"><span style="width:${used}%"></span></div><p class="helper">${b.income>0?Math.round(total/b.income*100)+'% of stated monthly income is allocated.':'Add income to see the share of income allocated.'} ${remainder<0?'Planned spending exceeds your income.':''}</p><div class="budget-line"><span>Take-home income</span><strong>${currency(b.income)}</strong></div>${keys.map(k=>`<div class="budget-line"><span>${labels[k]}</span><strong>${currency(b[k])}</strong></div>`).join('')}`;
+  }
+  function initBudget(){
+    if(state.budget)for(const [k,v]of Object.entries(state.budget)){if($('#'+k))$('#'+k).value=String(v)}
+    $('#budget-form').addEventListener('submit',e=>{e.preventDefault();const b={};for(const id of ['income','rent','food','transport','tuition','other']){const val=Number($('#'+id).value);if(!Number.isFinite(val)||val<0||val>1e7){notice('Please enter valid nonnegative amounts.',true);return}b[id]=val}state.budget=b;save();renderBudget();renderOverview();notice('Budget saved locally.')});
+  }
+  function appendMessage(kind,answer,match){const node=document.createElement('div');node.className='message '+kind;const p=document.createElement('p');p.textContent=answer;node.appendChild(p);
+    if(match){const link=document.createElement('a');link.href=safeUrl(match.url)||'https://www.nku.edu/';link.target='_blank';link.rel='noopener noreferrer';link.className='source-link';link.textContent='Verify with '+match.source+' ↗';node.appendChild(link)}
+    $('#messages').appendChild(node);$('#messages').scrollTop=$('#messages').scrollHeight;
+  }
+  function ask(question){if(!question.trim())return;appendMessage('user',question);const hit=E.searchKnowledge(question,D.KNOWLEDGE);
+    if(hit)appendMessage('assistant',hit.item.answer,hit.item);else appendMessage('assistant','I could not find a reliable answer in the current curated resource library. Please try a question about academic credits, internships, finances, deadlines, or F-1 student basics, or use Resources to find an official contact.');
+  }
+  function initAssistant(){
+    $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const q=$('#chat-input').value.trim();if(q){ask(q);$('#chat-input').value=''}});
+    $$('.suggest').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.prompt)));
+  }
+  function initResources(){$('#resource-grid').innerHTML=D.RESOURCES.map(r=>`<a class="resource" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer"><span class="resource-label">${esc(r.category)}</span><strong>${esc(r.title)}</strong><small>${esc(r.description)}</small><span class="resource-domain">${esc(r.domain)} ↗</span></a>`).join('')}
+  function initBackup(){
+    $$('[data-backup]').forEach(btn=>btn.addEventListener('click',()=>{
+      const action=btn.dataset.backup;
+      const target=action==='export'?'#export-data':'#import-data';
+      $(target).click();
+    }));
+    $('#export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bridge-ai-workspace.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded your Bridge AI workspace JSON backup.')});
+    $('#import-data').addEventListener('click',()=>$('#import-file').click());
+    $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error('File is too large');const text=await file.text();const parsed=JSON.parse(text);if(parsed.version!==1)throw Error('This is not a Bridge AI v1 workspace backup');if(!window.confirm('Import this backup and replace the current saved workspace?'))return;state=sanitize(parsed);save();rebuildAll();notice('Workspace imported successfully.')}catch(err){notice('Import failed: '+err.message,true)}finally{e.target.value=''}});
+  }
+  function rebuildAll(){renderOverview();renderApplications();renderDeadlines();renderBudget();$('#custom-skills').value=state.customSkills;$$('.skill-pill').forEach(b=>{const active=state.skills.includes(b.dataset.skill);b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active))});if(state.budget)for(const [k,v] of Object.entries(state.budget)){if($('#'+k))$('#'+k).value=String(v)}}
+  initCareer();initApplications();initDeadlines();initBudget();initAssistant();initResources();initBackup();rebuildAll();view(location.hash.slice(1)||'overview');
+})();
+
+</script>
+</body>
+
+</html>

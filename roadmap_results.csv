@@ -1,0 +1,11 @@
+scenario,role,owned_skills,missing_skills,baseline_hours,a_star_hours,saved_hours,baseline_steps,a_star_steps
+Software Intern • beginner,Software Engineering Intern,,java;python;git;sql;rest;testing;datastructures;communication,46,34,12,communication;datastructures;git,git;communication;testing
+Software Intern • Java/Git,Software Engineering Intern,java;git,python;sql;rest;testing;datastructures;communication,62,44,18,communication;datastructures;python,communication;testing;rest
+Frontend • beginner,Frontend Developer Intern,,html;css;javascript;react;git;rest;communication,40,28,12,communication;html;css;git,git;html;communication
+Frontend • HTML/JavaScript,Frontend Developer Intern,html;javascript,css;react;git;rest;communication,32,32,0,communication;css;git,git;communication;css
+Backend • Java/SQL,Java Backend Intern,java;sql,spring;git;rest;testing;docker,56,40,16,linux;docker;git;rest,git;testing;rest
+Backend • beginner,Java Backend Intern,,java;spring;sql;git;rest;testing;docker,66,40,26,linux;docker;git;java,git;testing;rest
+Data Analyst • Excel/SQL,Junior Data Analyst,excel;sql,statistics;python;pandas;powerbi;communication,70,48,22,communication;python;pandas;powerbi,communication;powerbi;statistics
+Data Analyst • beginner,Junior Data Analyst,,excel;sql;statistics;python;pandas;powerbi;communication,62,40,22,communication;excel;python;pandas,excel;communication;powerbi
+IT Support • Linux,Campus IT Support Assistant,linux,troubleshooting;networking;communication;git,36,36,0,communication;git;troubleshooting,git;communication;troubleshooting
+IT Support • beginner,Campus IT Support Assistant,,troubleshooting;networking;linux;communication;git,36,34,2,communication;git;troubleshooting,git;communication;linux

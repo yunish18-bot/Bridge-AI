@@ -1,0 +1,448 @@
+{
+  "description": "Hand-authored synthetic test data and gold labels. Not independently annotated.",
+  "extraction_cases": [
+    {
+      "id": "S01",
+      "text": "Java developer familiar with SQL, Git, REST APIs, and Spring Boot.",
+      "expected": [
+        "java",
+        "sql",
+        "git",
+        "rest",
+        "spring"
+      ]
+    },
+    {
+      "id": "S02",
+      "text": "Frontend internship: HTML, CSS, JavaScript and React experience.",
+      "expected": [
+        "html",
+        "css",
+        "javascript",
+        "react"
+      ]
+    },
+    {
+      "id": "S03",
+      "text": "Data analyst needs Excel, PostgreSQL and statistical analysis.",
+      "expected": [
+        "excel",
+        "sql",
+        "statistics"
+      ]
+    },
+    {
+      "id": "S04",
+      "text": "Support technician: Ubuntu, DNS and technical support skills.",
+      "expected": [
+        "linux",
+        "networking",
+        "troubleshooting"
+      ]
+    },
+    {
+      "id": "S05",
+      "text": "Build containerized apps with Docker and Amazon Web Services.",
+      "expected": [
+        "docker",
+        "aws"
+      ]
+    },
+    {
+      "id": "S06",
+      "text": "Work on scikit-learn models using Python and pandas library.",
+      "expected": [
+        "machinelearning",
+        "python",
+        "pandas"
+      ]
+    },
+    {
+      "id": "S07",
+      "text": "The team uses JUnit, version control and Spring Framework.",
+      "expected": [
+        "testing",
+        "git",
+        "spring"
+      ]
+    },
+    {
+      "id": "S08",
+      "text": "Must know ReactJS, NodeJS and TS for web applications.",
+      "expected": [
+        "react",
+        "node",
+        "typescript"
+      ]
+    },
+    {
+      "id": "S09",
+      "text": "Help our staff with PowerBI and structured query language.",
+      "expected": [
+        "powerbi",
+        "sql"
+      ]
+    },
+    {
+      "id": "S10",
+      "text": "Strong written communication and teamwork are essential.",
+      "expected": [
+        "communication"
+      ]
+    },
+    {
+      "id": "S11",
+      "text": "Experience with JavaScript preferred; Java is not necessary.",
+      "expected": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "S12",
+      "text": "No Python experience required. SQL is mandatory.",
+      "expected": [
+        "sql"
+      ]
+    },
+    {
+      "id": "S13",
+      "text": "Python or Java accepted. Experience with Git is helpful.",
+      "expected": [
+        "python",
+        "java",
+        "git"
+      ]
+    },
+    {
+      "id": "S14",
+      "text": "Need HTML5, CSS3, and React.js.",
+      "expected": [
+        "html",
+        "css",
+        "react"
+      ]
+    },
+    {
+      "id": "S15",
+      "text": "Knowledge of algorithms and automated software testing.",
+      "expected": [
+        "datastructures",
+        "testing"
+      ]
+    },
+    {
+      "id": "S16",
+      "text": "We seek Linux administration and networking expertise.",
+      "expected": [
+        "linux",
+        "networking"
+      ]
+    },
+    {
+      "id": "S17",
+      "text": "Bring statistical modeling, data visualization, and Excel.",
+      "expected": [
+        "statistics",
+        "powerbi",
+        "excel"
+      ]
+    },
+    {
+      "id": "S18",
+      "text": "Java and RESTful API design with containerization experience.",
+      "expected": [
+        "java",
+        "rest",
+        "docker"
+      ]
+    },
+    {
+      "id": "S19",
+      "text": "Knowledge of AWS and TCP/IP preferred for cloud support.",
+      "expected": [
+        "aws",
+        "networking"
+      ]
+    },
+    {
+      "id": "S20",
+      "text": "Experience in GitHub projects and troubleshooting user issues.",
+      "expected": [
+        "git",
+        "troubleshooting"
+      ]
+    },
+    {
+      "id": "S21",
+      "text": "Ruby on Rails, Kubernetes, and Swift are required.",
+      "expected": []
+    },
+    {
+      "id": "S22",
+      "text": "Excellent writing and interpersonal skills are needed.",
+      "expected": [
+        "communication"
+      ]
+    },
+    {
+      "id": "S23",
+      "text": "React Native and JavaScript are useful for mobile development.",
+      "expected": [
+        "javascript"
+      ]
+    },
+    {
+      "id": "S24",
+      "text": "No SQL required; knowledge of Excel is beneficial.",
+      "expected": [
+        "excel"
+      ]
+    },
+    {
+      "id": "S25",
+      "text": "Familiarity with HTML, CSS, Git and unit testing.",
+      "expected": [
+        "html",
+        "css",
+        "git",
+        "testing"
+      ]
+    },
+    {
+      "id": "S26",
+      "text": "Seeking C++ engineers comfortable with operating systems.",
+      "expected": []
+    },
+    {
+      "id": "S27",
+      "text": "Build RESTful services with Node.js and TypeScript.",
+      "expected": [
+        "rest",
+        "node",
+        "typescript"
+      ]
+    },
+    {
+      "id": "S28",
+      "text": "Use Tableau and MySQL in reporting tasks.",
+      "expected": [
+        "powerbi",
+        "sql"
+      ]
+    },
+    {
+      "id": "S29",
+      "text": "Machine learning models need statistics and Python 3.",
+      "expected": [
+        "machinelearning",
+        "statistics",
+        "python"
+      ]
+    },
+    {
+      "id": "S30",
+      "text": "Applicants do not need Docker but must know AWS.",
+      "expected": [
+        "aws"
+      ]
+    }
+  ],
+  "question_cases": [
+    {
+      "id": "Q01",
+      "question": "How many classes does a 3 credit course represent?",
+      "expected": "Credit hours and course load"
+    },
+    {
+      "id": "Q02",
+      "question": "What happens if I reduce my semester enrollment?",
+      "expected": "Credit hours and course load"
+    },
+    {
+      "id": "Q03",
+      "question": "Who must approve work off campus while I have F-1 status?",
+      "expected": "F-1, CPT and OPT questions"
+    },
+    {
+      "id": "Q04",
+      "question": "Can I take a paid internship with CPT authorization?",
+      "expected": "F-1, CPT and OPT questions"
+    },
+    {
+      "id": "Q05",
+      "question": "My rent and food cost more than my paycheck. How do I budget?",
+      "expected": "Student budgets"
+    },
+    {
+      "id": "Q06",
+      "question": "Where do I start with a monthly spending plan?",
+      "expected": "Student budgets"
+    },
+    {
+      "id": "Q07",
+      "question": "What is APR on a credit card?",
+      "expected": "Credit cards and credit scores"
+    },
+    {
+      "id": "Q08",
+      "question": "Should I pay my statement balance before the due date?",
+      "expected": "Credit cards and credit scores"
+    },
+    {
+      "id": "Q09",
+      "question": "Where can I get help with a resume and interviews?",
+      "expected": "Preparing for internships"
+    },
+    {
+      "id": "Q10",
+      "question": "How can I organize my job search for a summer internship?",
+      "expected": "Preparing for internships"
+    },
+    {
+      "id": "Q11",
+      "question": "Can I compare my Java and SQL skills to a developer role?",
+      "expected": "Technical skill gaps"
+    },
+    {
+      "id": "Q12",
+      "question": "Which skills should I learn for a data analyst role?",
+      "expected": "Technical skill gaps"
+    },
+    {
+      "id": "Q13",
+      "question": "How do I remember my exam deadline?",
+      "expected": "Assignments and important dates"
+    },
+    {
+      "id": "Q14",
+      "question": "Track the next follow up date for an interview.",
+      "expected": "Assignments and important dates"
+    },
+    {
+      "id": "Q15",
+      "question": "Where do I find scholarship and financial aid rules?",
+      "expected": "Scholarships and tuition"
+    },
+    {
+      "id": "Q16",
+      "question": "How can I check the tuition fee for next semester?",
+      "expected": "Scholarships and tuition"
+    },
+    {
+      "id": "Q17",
+      "question": "I feel homesick and want to find a campus community.",
+      "expected": "Belonging and student support"
+    },
+    {
+      "id": "Q18",
+      "question": "Where can I meet friends through student clubs?",
+      "expected": "Belonging and student support"
+    },
+    {
+      "id": "Q19",
+      "question": "What is the weather tomorrow?",
+      "expected": null
+    },
+    {
+      "id": "Q20",
+      "question": "Who won the world cup?",
+      "expected": null
+    },
+    {
+      "id": "Q21",
+      "question": "Can you order pizza for dinner?",
+      "expected": null
+    },
+    {
+      "id": "Q22",
+      "question": "Tell me a joke about penguins.",
+      "expected": null
+    },
+    {
+      "id": "Q23",
+      "question": "What is the capital of Argentina?",
+      "expected": null
+    },
+    {
+      "id": "Q24",
+      "question": "What is the best recipe for pasta?",
+      "expected": null
+    },
+    {
+      "id": "Q25",
+      "question": "How many moons does Mars have?",
+      "expected": null
+    },
+    {
+      "id": "Q26",
+      "question": "Translate bonjour into Japanese.",
+      "expected": null
+    }
+  ],
+  "roadmap_cases": [
+    {
+      "label": "Software Intern • beginner",
+      "role": "Software Engineering Intern",
+      "owned": []
+    },
+    {
+      "label": "Software Intern • Java/Git",
+      "role": "Software Engineering Intern",
+      "owned": [
+        "java",
+        "git"
+      ]
+    },
+    {
+      "label": "Frontend • beginner",
+      "role": "Frontend Developer Intern",
+      "owned": []
+    },
+    {
+      "label": "Frontend • HTML/JavaScript",
+      "role": "Frontend Developer Intern",
+      "owned": [
+        "html",
+        "javascript"
+      ]
+    },
+    {
+      "label": "Backend • Java/SQL",
+      "role": "Java Backend Intern",
+      "owned": [
+        "java",
+        "sql"
+      ]
+    },
+    {
+      "label": "Backend • beginner",
+      "role": "Java Backend Intern",
+      "owned": []
+    },
+    {
+      "label": "Data Analyst • Excel/SQL",
+      "role": "Junior Data Analyst",
+      "owned": [
+        "excel",
+        "sql"
+      ]
+    },
+    {
+      "label": "Data Analyst • beginner",
+      "role": "Junior Data Analyst",
+      "owned": []
+    },
+    {
+      "label": "IT Support • Linux",
+      "role": "Campus IT Support Assistant",
+      "owned": [
+        "linux"
+      ]
+    },
+    {
+      "label": "IT Support • beginner",
+      "role": "Campus IT Support Assistant",
+      "owned": []
+    }
+  ]
+}

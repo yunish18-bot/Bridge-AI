@@ -5,18 +5,10 @@
  const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9+#.\s/-]/g,' ').replace(/\s+/g,' ').trim();
  const tokens=s=>norm(s).split(/[\s/-]+/).filter(x=>x&&!stop.has(x)&&x.length>1);
  function detectSkills(text,skills){
-   const plain=norm(text);
+   const plain=` ${norm(text)} `;
    return skills.filter(s=>[s.label,...(s.aliases||[])].some(alias=>{
      const needle=norm(alias).replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-     const re=new RegExp(`(^|[^a-z0-9])(${needle})(?=$|[^a-z0-9])`,'gi');
-     for(const found of plain.matchAll(re)){
-       const start=found.index+found[1].length,end=start+found[2].length;
-       const before=plain.slice(Math.max(0,start-22),start);
-       const after=plain.slice(end,end+32);
-       const negated=/(?:\bno|\bwithout|\bnot|\bdon't need|\bdo not need)\s+$/.test(before)||/^\s*(?:is\s+)?(?:not required|not needed|unnecessary)\b/.test(after);
-       if(!negated)return true;
-     }
-     return false;
+     return new RegExp(`(^|[^a-z0-9])${needle}(?=$|[^a-z0-9])`,'i').test(plain);
    })).map(s=>s.id);
  }
  function matchSkills(required,owned){
@@ -62,34 +54,30 @@
    }
    return {steps:[],hours:0,goal:targetGoal,totalTargets:targets.length,remaining:targets,error:'No learning path available'};
  }
- function fixedOrderRoadmap(missingIds,ownedIds,skillCatalog,goalCount=3){
-   const byId=new Map(skillCatalog.map(s=>[s.id,s]));
-   const owned=new Set(ownedIds),learned=new Set(owned),steps=[];
-   const targets=[...new Set(missingIds)].filter(id=>byId.has(id)&&!owned.has(id))
-     .sort((a,b)=>byId.get(a).label.localeCompare(byId.get(b).label)).slice(0,goalCount);
-   function add(id,visiting=new Set()){
-     if(learned.has(id))return;
-     if(visiting.has(id)||!byId.has(id))throw Error('Invalid prerequisite graph');
-     visiting.add(id);
-     for(const pre of byId.get(id).prereqs)add(pre,visiting);
-     visiting.delete(id);learned.add(id);steps.push(byId.get(id));
-   }
-   targets.forEach(id=>add(id));
-   return {steps,hours:steps.reduce((n,s)=>n+s.hours,0),goal:targets.length};
- }
+  // Fixed alphabetical baseline for apples-to-apples comparison with A*.
+  // Both strategies pick up to goalCount missing target skills and include prerequisites.
+  // Costs are hand-estimated educational hours, not measured training time.
+  function alphabeticalRoadmap(missingIds,ownedIds,skillCatalog,goalCount=3){
+    const byId=new Map(skillCatalog.map(s=>[s.id,s]));
+    const owned=new Set(ownedIds);
+    const selected=[...new Set(missingIds)]
+      .filter(id=>byId.has(id)&&!owned.has(id))
+      .sort((a,b)=>byId.get(a).label.localeCompare(byId.get(b).label))
+      .slice(0,Math.max(0,goalCount));
+    const have=new Set(owned),steps=[];
+    const include=id=>{
+      if(have.has(id))return;
+      const skill=byId.get(id);
+      if(!skill)throw Error(`Unknown prerequisite: ${id}`);
+      skill.prereqs.forEach(include);
+      have.add(id);
+      steps.push(skill);
+    };
+    selected.forEach(include);
+    return {steps,hours:steps.reduce((total,s)=>total+s.hours,0),goal:selected.length};
+  }
+
  function searchKnowledge(question,items){
-   const normalizedQuestion=norm(question);
-   // Prefer explicit intent to incidental keyword overlap.
-   const explicit=[
-     [/\b(visa|embassy|consulate|travel signature|reentry)\b/i,'Visa applications and travel'],
-     [/\b(f-?1|cpt|opt|sevis|dso|immigration|work off campus|off campus work|work permit|work authorization|international student.*work|work.*hours.*semester)\b/i,'F-1, CPT and OPT questions'],
-     [/\b(credit card|credit score|utilization|credit report|apr)\b/i,'Credit cards and credit scores'],
-     [/\b(roommate|housing|lease|landlord|dorm)\b/i,'Housing and roommate concerns'],
-     [/\b(resume|résumé|interview|cover letter)\b/i,'Résumé and interviewing basics']
-   ];
-   for(const [re,title] of explicit){
-     if(re.test(normalizedQuestion)){const item=items.find(x=>x.title===title);if(item)return {item,score:1};}
-   }
    const docs=items.map(k=>tokens([k.title,k.terms,...k.prompts].join(' ')));
    const query=[...new Set(tokens(question))];
    if(!query.length)return null;
@@ -115,6 +103,6 @@
    if(Number.isNaN(a)||Number.isNaN(b))return null;
    return Math.round((a-b)/86400000);
  }
- const api={norm,tokens,detectSkills,matchSkills,learningRoadmap,fixedOrderRoadmap,searchKnowledge,dateDifference};
+ const api={norm,tokens,detectSkills,matchSkills,learningRoadmap,alphabeticalRoadmap,searchKnowledge,dateDifference};
  global.BridgeEngine=api;if(typeof module!=='undefined'&&module.exports)module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

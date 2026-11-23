@@ -1,0 +1,19 @@
+BRIDGE AI: MILESTONE 3 PYTHON EVALUATION
+Run: 2026-11-23 | Python 3.13.5 | Node v22.16.0
+
+SKILL EXTRACTION (30 synthetic examples)
+Basic exact-label baseline: F1=72.9%, exact=8/30
+Bridge AI matcher: Precision=90.3%, Recall=97.0%, F1=93.5%, exact=21/30
+TP=65 FP=7 FN=2
+
+STUDENT QUESTION RETRIEVAL (26 synthetic questions)
+Baseline keyword count: 25/26 correct; in scope 18/18; out-of-scope rejected 7/8
+Bridge AI TF-IDF: 25/26 correct; in scope 17/18; out-of-scope rejected 8/8
+
+A* ROADMAP (10 role/profile scenarios)
+Alphabetical baseline mean: 50.6 illustrative hours
+A* mean: 37.6 illustrative hours
+Mean difference: 13.0 illustrative hours
+Better: 8; tied: 2; worse: 0
+
+Limitations: synthetic hand-labeled inputs and assumed hours. No user-testing or employment outcomes.

@@ -16,4 +16,14 @@ assert.equal(E.dateDifference('2026-11-03','2026-10-30'),4);
 const hit=E.searchKnowledge('How can I improve my credit score?',KNOWLEDGE);
 assert(hit && hit.item.title==='Credit cards and credit scores');
 for (const r of ROLES){assert(r.skills.length>0);assert(r.skills.every(s=>SKILLS.some(item=>item.id===s)))}
-console.log('All 8 Bridge AI engine checks passed.');
+assert.deepEqual(E.detectSkills('JavaScript developer',SKILLS), ['javascript']);
+assert.equal(E.searchKnowledge('Tell me a joke about penguins.',KNOWLEDGE), null);
+assert.deepEqual(E.learningRoadmap([],[],SKILLS,3).steps,[]);
+// A reproducible baseline used by both the evaluation script and live Career Match UI.
+const baseline=E.alphabeticalRoadmap(['spring','rest','testing','docker'],['java','git','sql'],SKILLS,3);
+const optimized=E.learningRoadmap(['spring','rest','testing','docker'],['java','git','sql'],SKILLS,3);
+assert.equal(baseline.hours,62); // Docker + Linux, REST APIs, Software Testing
+assert(optimized.hours<=baseline.hours);
+assert.equal(E.alphabeticalRoadmap([],[],SKILLS).hours,0);
+assert.deepEqual(E.alphabeticalRoadmap(['react'],[],SKILLS).steps.map(s=>s.id),['html','javascript','react']);
+console.log('All Bridge AI engine regression checks passed (including Milestone 3 baseline parity).');

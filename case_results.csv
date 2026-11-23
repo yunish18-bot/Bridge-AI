@@ -1,0 +1,57 @@
+type,id,input,expected,predicted,correct
+skill,S01,"Java developer familiar with SQL, Git, REST APIs, and Spring Boot.",java;sql;git;rest;spring,java;sql;git;rest;spring,True
+skill,S02,"Frontend internship: HTML, CSS, JavaScript and React experience.",html;css;javascript;react,html;css;javascript;react,True
+skill,S03,"Data analyst needs Excel, PostgreSQL and statistical analysis.",excel;sql;statistics,sql;excel;statistics,True
+skill,S04,"Support technician: Ubuntu, DNS and technical support skills.",linux;networking;troubleshooting,linux;networking;troubleshooting,True
+skill,S05,Build containerized apps with Docker and Amazon Web Services.,docker;aws,docker;aws,True
+skill,S06,Work on scikit-learn models using Python and pandas library.,machinelearning;python;pandas,python;pandas;machinelearning,True
+skill,S07,"The team uses JUnit, version control and Spring Framework.",testing;git;spring,git;spring;testing,True
+skill,S08,"Must know ReactJS, NodeJS and TS for web applications.",react;node;typescript,react;typescript;node,True
+skill,S09,Help our staff with PowerBI and structured query language.,powerbi;sql,sql;powerbi,True
+skill,S10,Strong written communication and teamwork are essential.,communication,communication,True
+skill,S11,Experience with JavaScript preferred; Java is not necessary.,javascript,javascript;java,False
+skill,S12,No Python experience required. SQL is mandatory.,sql,python;sql,False
+skill,S13,Python or Java accepted. Experience with Git is helpful.,python;java;git,java;python;git,True
+skill,S14,"Need HTML5, CSS3, and React.js.",html;css;react,html;css;javascript;react,False
+skill,S15,Knowledge of algorithms and automated software testing.,datastructures;testing,testing;datastructures,True
+skill,S16,We seek Linux administration and networking expertise.,linux;networking,linux;networking,True
+skill,S17,"Bring statistical modeling, data visualization, and Excel.",statistics;powerbi;excel,excel;powerbi,False
+skill,S18,Java and RESTful API design with containerization experience.,java;rest;docker,java;rest;docker,True
+skill,S19,Knowledge of AWS and TCP/IP preferred for cloud support.,aws;networking,aws;networking,True
+skill,S20,Experience in GitHub projects and troubleshooting user issues.,git;troubleshooting,git;troubleshooting,True
+skill,S21,"Ruby on Rails, Kubernetes, and Swift are required.",,,True
+skill,S22,Excellent writing and interpersonal skills are needed.,communication,,False
+skill,S23,React Native and JavaScript are useful for mobile development.,javascript,javascript;react,False
+skill,S24,No SQL required; knowledge of Excel is beneficial.,excel,sql;excel,False
+skill,S25,"Familiarity with HTML, CSS, Git and unit testing.",html;css;git;testing,html;css;git;testing,True
+skill,S26,Seeking C++ engineers comfortable with operating systems.,,,True
+skill,S27,Build RESTful services with Node.js and TypeScript.,rest;node;typescript,javascript;typescript;node;rest,False
+skill,S28,Use Tableau and MySQL in reporting tasks.,powerbi;sql,sql;powerbi,True
+skill,S29,Machine learning models need statistics and Python 3.,machinelearning;statistics;python,python;statistics;machinelearning,True
+skill,S30,Applicants do not need Docker but must know AWS.,aws,docker;aws,False
+knowledge,Q01,How many classes does a 3 credit course represent?,Credit hours and course load,Credit hours and course load,True
+knowledge,Q02,What happens if I reduce my semester enrollment?,Credit hours and course load,Credit hours and course load,True
+knowledge,Q03,Who must approve work off campus while I have F-1 status?,"F-1, CPT and OPT questions","F-1, CPT and OPT questions",True
+knowledge,Q04,Can I take a paid internship with CPT authorization?,"F-1, CPT and OPT questions","F-1, CPT and OPT questions",True
+knowledge,Q05,My rent and food cost more than my paycheck. How do I budget?,Student budgets,Student budgets,True
+knowledge,Q06,Where do I start with a monthly spending plan?,Student budgets,Student budgets,True
+knowledge,Q07,What is APR on a credit card?,Credit cards and credit scores,Credit cards and credit scores,True
+knowledge,Q08,Should I pay my statement balance before the due date?,Credit cards and credit scores,Credit cards and credit scores,True
+knowledge,Q09,Where can I get help with a resume and interviews?,Preparing for internships,REJECT,False
+knowledge,Q10,How can I organize my job search for a summer internship?,Preparing for internships,Preparing for internships,True
+knowledge,Q11,Can I compare my Java and SQL skills to a developer role?,Technical skill gaps,Technical skill gaps,True
+knowledge,Q12,Which skills should I learn for a data analyst role?,Technical skill gaps,Technical skill gaps,True
+knowledge,Q13,How do I remember my exam deadline?,Assignments and important dates,Assignments and important dates,True
+knowledge,Q14,Track the next follow up date for an interview.,Assignments and important dates,Assignments and important dates,True
+knowledge,Q15,Where do I find scholarship and financial aid rules?,Scholarships and tuition,Scholarships and tuition,True
+knowledge,Q16,How can I check the tuition fee for next semester?,Scholarships and tuition,Scholarships and tuition,True
+knowledge,Q17,I feel homesick and want to find a campus community.,Belonging and student support,Belonging and student support,True
+knowledge,Q18,Where can I meet friends through student clubs?,Belonging and student support,Belonging and student support,True
+knowledge,Q19,What is the weather tomorrow?,REJECT,REJECT,True
+knowledge,Q20,Who won the world cup?,REJECT,REJECT,True
+knowledge,Q21,Can you order pizza for dinner?,REJECT,REJECT,True
+knowledge,Q22,Tell me a joke about penguins.,REJECT,REJECT,True
+knowledge,Q23,What is the capital of Argentina?,REJECT,REJECT,True
+knowledge,Q24,What is the best recipe for pasta?,REJECT,REJECT,True
+knowledge,Q25,How many moons does Mars have?,REJECT,REJECT,True
+knowledge,Q26,Translate bonjour into Japanese.,REJECT,REJECT,True

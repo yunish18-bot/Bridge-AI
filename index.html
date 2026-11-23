@@ -4,10 +4,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f8f7f1">
+  <meta name="theme-color" content="#f8f7f2">
   <meta name="description"
     content="Bridge AI: practical job-skill matching, learning roadmap, application tracking, deadlines, and student budgeting.">
-  <title>Bridge AI | A practical companion for international students</title>
+  <title>Bridge AI | Your smart student companion</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
@@ -41,7 +41,7 @@
     <main class="main">
       <header class="topbar">
         <div class="crumb">BRIDGE AI / <span id="crumb">OVERVIEW</span></div>
-        <div class="top-right"><span class="status" id="connection-status"><span class="dot"></span>Student workspace</span><button
+        <div class="top-right"><span class="status"><span class="dot"></span>Local-first MVP</span><button
             class="outline tiny" id="export-data" type="button"
             title="Download a JSON backup of your personal workspace">Export</button><button class="outline tiny"
             id="import-data" type="button" title="Restore a previous Bridge AI JSON backup">Import</button><input
@@ -49,20 +49,21 @@
       </header>
       <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
       <section class="view current" id="view-overview">
+        <div class="backup-actions" aria-label="Back up your Bridge AI workspace">
+          <button class="outline tiny" type="button" data-backup="export">Export workspace</button>
+          <button class="outline tiny" type="button" data-backup="import">Import workspace</button>
+        </div>
         <div class="hero">
           <div class="hero-copy"><span class="eyebrow">BUILT FOR INTERNATIONAL STUDENTS</span>
-            <h1>A little clarity for <em>what’s next.</em></h1>
-            <p>Find your career direction, understand campus life, and organize the details that matter—all in one calm, practical space.</p><button class="primary" data-go="career" type="button">Explore your career path <span
+            <h1>Your next step starts <em>here.</em></h1>
+            <p>Understand the system. Discover career skills. Stay organized. Make college life easier to navigate, one
+              action at a time.</p><button class="primary" data-go="career" type="button">Explore your career path <span
                 aria-hidden="true">→</span></button>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <div class="journey-note">
-              <span class="journey-label">YOUR STUDENT JOURNEY</span>
-              <strong>One step<br>at a time.</strong>
-              <div class="journey-step"><span>01</span> Find direction</div>
-              <div class="journey-step"><span>02</span> Build your skills</div>
-              <div class="journey-step"><span>03</span> Stay on track</div>
-            </div>
+            <div class="hero-ring ring1"></div>
+            <div class="hero-ring ring2"></div>
+            <div class="orb">✦</div><span class="orbit one">✧</span><span class="orbit two">✧</span>
           </div>
         </div>
         <div class="stats">
@@ -100,7 +101,8 @@
             </div>
             <div class="panel why">
               <div class="why-icon">✓</div><strong>Useful, focused, and transparent</strong>
-              <p>Career matching uses explainable search and skill comparisons. Your applications, deadlines, and budget stay in this browser unless you export them.</p><button class="text-button" data-go="resources"
+              <p>Get actionable recommendations without pretending to predict hiring success or immigration eligibility.
+                Your personal records stay in this browser.</p><button class="text-button" data-go="resources"
                 type="button">Browse verified sources →</button>
             </div>
           </div>
@@ -118,14 +120,16 @@
               <h3>1. Choose your target</h3><span class="mini-tag">Skill matching</span>
             </div><label for="role-select">Example career role</label><select id="role-select">
               <option value="custom">Custom job description</option>
-            </select><small class="helper">Choose from 22 illustrative roles, or paste a real job posting. These examples are not live vacancies.</small><p class="role-preview" id="role-preview">Choose a role to view its example requirements.</p><label
+            </select><small class="helper">Choose an illustrative role or paste a real job posting. These examples are not live vacancies.</small>
+            <div class="role-preview" id="role-preview" hidden></div><label
               for="job-description">Or paste job requirements</label><textarea id="job-description" rows="5"
               maxlength="8000"
               placeholder="Example: Seeking a Java developer familiar with SQL, Git, Spring Boot, REST APIs and testing..."></textarea><small
               class="helper">A pasted description takes priority over the selected example. We scan for 25 known
               skills.</small>
             <div class="form-top">
-              <h3>2. Mark skills you have</h3><div class="career-actions"><button class="text-button" id="demo-profile" type="button">Try demo</button><button class="text-button" id="clear-skills" type="button">Clear all</button></div>
+              <h3>2. Mark skills you have</h3><div class="form-top" style="margin:0;gap:15px"><button class="text-button" id="try-demo" type="button">Try demo</button><button class="text-button" id="clear-skills" type="button">Clear
+                all</button></div>
             </div>
             <div id="skill-pills" class="skill-pills" role="group" aria-label="Select skills you already know"></div>
             <label for="custom-skills">Or enter skills (comma-separated)</label><input id="custom-skills" type="text"
@@ -246,14 +250,14 @@
 
       <section class="view" id="view-assistant">
         <div class="page-head"><span class="eyebrow">STUDENT QUESTIONS</span>
-          <h1>A student guide, in your corner.</h1>
-          <p>Ask about courses, career skills, financial basics, or adjusting to university life. AI chat is optional; curated guidance works offline.</p>
+          <h1>Find a trustworthy starting point.</h1>
+          <p>Ask about college, career, money, or deadlines and get a relevant explanation with a source to verify.</p>
         </div>
         <div class="chat-layout">
           <div class="chat-panel">
             <div class="chat-title"><span class="tile-icon violet">✧</span>
-              <div><strong>Bridge AI Student Assistant</strong><small id="chat-subtitle">Checking assistant mode…</small></div>
-              <span class="chat-mode-pill" id="chat-mode">Checking</span>
+              <div><strong>Bridge AI Resource Assistant</strong><small>TF-IDF retrieval from curated content · Not a
+                  generative chatbot</small></div>
             </div>
             <div class="messages" id="messages" aria-live="polite">
               <div class="message assistant">
@@ -272,7 +276,8 @@
               class="suggest" type="button" data-prompt="How do I prepare for an internship?">How do I prepare for an
               internship? →</button><button class="suggest" type="button"
               data-prompt="Can an F-1 student work off campus?">Can an F-1 student work off campus? →</button>
-            <p class="note">With an API key, questions are sent to Gemini through the local server. Without one, Bridge AI uses its built-in curated library. Verify important decisions with official offices.</p>
+            <p class="note">Answers are selected from a small curated library and may be incomplete or outdated. We do
+              not determine visa eligibility, degree progress, or financial outcomes.</p>
           </div>
         </div>
       </section>
@@ -289,7 +294,8 @@
             policies and contact details vary.</p>
         </div>
       </section>
-      <footer>Bridge AI · CSC 425 · Yunish Bogati & Abhishek Siwakoti · CSC 425 working prototype · Education only; verify official policies.</footer>
+      <footer>Bridge AI · CSC 425 · Yunish Bogati & Abhishek Siwakoti · Local-first prototype · Not legal, immigration,
+        or financial advice.</footer>
     </main>
   </div>
   <script src="data.js"></script>

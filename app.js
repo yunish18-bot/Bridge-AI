@@ -57,19 +57,30 @@
   }
   function initCareer(){
     $('#role-select').innerHTML='<option value="custom">Custom job description</option>'+D.ROLES.map(r=>`<option value="${esc(r.id)}">${esc(r.title)}</option>`).join('');
-    $('#role-select').addEventListener('change',()=>{const role=D.ROLES.find(r=>r.id===$('#role-select').value);$('#role-preview').textContent=role?.description||'Paste an actual job description to analyze its recognized skills.'});
     $('#skill-pills').innerHTML=D.SKILLS.map(s=>`<button class="skill-pill${state.skills.includes(s.id)?' selected':''}" data-skill="${esc(s.id)}" type="button" aria-pressed="${state.skills.includes(s.id)}">${esc(s.label)}</button>`).join('');
     $('#skill-pills').addEventListener('click',evt=>{const btn=evt.target.closest('[data-skill]');if(!btn)return;const id=btn.dataset.skill;state.skills=state.skills.includes(id)?state.skills.filter(x=>x!==id):[...state.skills,id];btn.classList.toggle('selected',state.skills.includes(id));btn.setAttribute('aria-pressed',String(state.skills.includes(id)));save()});
+    const preview=$('#role-preview');
+    function renderRolePreview(){
+      const r=D.ROLES.find(x=>x.id===$('#role-select').value);
+      if(!r){preview.hidden=true;preview.textContent='';return}
+      preview.hidden=false;
+      preview.textContent=`Illustrative ${r.title} posting. Skills: ${r.skills.map(id=>bySkill.get(id)?.label||id).join(', ')}. Collaborate on projects and communicate progress. This is a learning example, not an active vacancy.`;
+    }
+    $('#role-select').addEventListener('change',renderRolePreview);
+    // Present the Java Backend example visible in the reference screenshot.
+    $('#role-select').value='backend';
+    renderRolePreview();
+    $('#try-demo').addEventListener('click',()=>{
+      $('#role-select').value='backend';renderRolePreview();
+      $('#job-description').value='Java, Spring Boot, SQL, Git, REST APIs, Software Testing, and Docker';
+      state.skills=['java','sql','git'];state.customSkills='';
+      $('#custom-skills').value='';
+      $$('.skill-pill').forEach(b=>{const yes=state.skills.includes(b.dataset.skill);b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});
+      save();analyzeCareer();notice('Loaded the Java Backend demo example.');
+    });
     $('#custom-skills').value=state.customSkills;
     $('#custom-skills').addEventListener('change',()=>{state.customSkills=$('#custom-skills').value;save()});
     $('#clear-skills').addEventListener('click',()=>{state.skills=[];$('#custom-skills').value='';state.customSkills='';$$('.skill-pill').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});save();notice('Selected skills cleared.')});
-    $('#demo-profile').addEventListener('click',()=>{
-      state.skills=['java','git','sql','communication'];state.customSkills='';
-      $('#custom-skills').value='';$('#job-description').value='';$('#role-select').value='swe';$('#role-preview').textContent=D.ROLES.find(r=>r.id==='swe').description;
-      $$('.skill-pill').forEach(b=>{const yes=state.skills.includes(b.dataset.skill);b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',String(yes))});
-      save();analyzeCareer();notice('Illustrative demo profile loaded. You can edit these skills.');
-    });
-
     $('#career-form').addEventListener('submit',event=>{event.preventDefault();analyzeCareer()});
   }
   function tags(ids,missing=false){return ids.length?ids.map(id=>`<span class="result-tag${missing?' missing':''}">${esc(bySkill.get(id)?.label||id)}</span>`).join(''):'<span class="empty">None identified</span>'}
@@ -83,16 +94,14 @@
     const owned=[...new Set([...state.skills,...E.detectSkills(custom,D.SKILLS)])];save();
     const match=E.matchSkills(required,owned);
     const title=pasted?'Your pasted job description':role.title;
-    let roadmap,baseline;
-    try{roadmap=E.learningRoadmap(match.missing,owned,D.SKILLS,3);baseline=E.fixedOrderRoadmap(match.missing,owned,D.SKILLS,3)}
-    catch(error){roadmap={error:error.message,steps:[],hours:0,remaining:match.missing}}
-
+    let roadmap;
+    try{roadmap=E.learningRoadmap(match.missing,owned,D.SKILLS,3)}catch(error){roadmap={error:error.message,steps:[],hours:0,remaining:match.missing}}
     const steps=roadmap.steps||[];
     const html=`<div class="score-header"><div class="score-circle">${match.coverage}%</div><div><h3>${esc(title)}</h3><p>${match.matched.length} of ${required.length} recognized requirements matched. This score measures keyword coverage, not job readiness or probability of being hired.</p></div></div>
        <div class="progress-track" aria-label="Skill coverage ${match.coverage} percent"><div class="progress-fill" style="width:${match.coverage}%"></div></div>
        <div class="result-section"><h4>Skills you already have (${match.matched.length})</h4><div class="result-tags">${tags(match.matched)}</div></div>
        <div class="result-section"><h4>Missing skills (${match.missing.length})</h4><div class="result-tags">${tags(match.missing,true)}</div></div>
-       <div class="result-section"><h4>Suggested next learning steps</h4>${roadmap.error?`<p class="warning">${esc(roadmap.error)}</p>`:steps.length?`<p>An A* search finds a lower-estimated-hours sequence to learn up to three missing target skills, including prerequisites.</p><div class="steps">${steps.map((s,i)=>`<div class="step"><span class="step-no">${i+1}</span><div><strong>${esc(s.label)}</strong><small>${match.missing.includes(s.id)?'Target requirement':'Prerequisite for a target skill'}</small></div><span class="estimate">~${s.hours} hrs</span></div>`).join('')}</div><p><strong>Estimated study time: ${roadmap.hours} hours.</strong> Estimates are illustrative, not personalized.</p>${baseline?`<p><strong>AI-search comparison:</strong> Fixed alphabetical order for the same number of target skills costs ~${baseline.hours} estimated hours; A* costs ~${roadmap.hours}. Both are examples, not personalized predictions.</p>`:''}`:'<p>No gaps identified among the recognized skill terms. Try another posting to discover new goals.</p>'}${roadmap.remaining?.length?`<p>Other requirements to tackle later: ${esc(roadmap.remaining.map(id=>bySkill.get(id)?.label||id).join(', '))}.</p>`:''}</div>
+       <div class="result-section"><h4>Suggested next learning steps</h4>${roadmap.error?`<p class="warning">${esc(roadmap.error)}</p>`:steps.length?`<p>An A* search finds a lower-estimated-hours sequence to learn up to three missing target skills, including prerequisites.</p><div class="steps">${steps.map((s,i)=>`<div class="step"><span class="step-no">${i+1}</span><div><strong>${esc(s.label)}</strong><small>${match.missing.includes(s.id)?'Target requirement':'Prerequisite for a target skill'}</small></div><span class="estimate">~${s.hours} hrs</span></div>`).join('')}</div><p><strong>Estimated study time: ${roadmap.hours} hours.</strong> Estimates are illustrative, not personalized.</p>`:'<p>No gaps identified among the recognized skill terms. Try another posting to discover new goals.</p>'}${roadmap.remaining?.length?`<p>Other requirements to tackle later: ${esc(roadmap.remaining.map(id=>bySkill.get(id)?.label||id).join(', '))}.</p>`:''}</div>
        <div class="result-section"><p>For broader occupation research, see <a href="https://www.onetonline.org/" target="_blank" rel="noopener noreferrer">O*NET ↗</a>. Many job requirements (degrees, experience, authorization, and soft skills) are not included in this score.</p></div>`;
     $('#career-results').innerHTML=html;
   }
@@ -139,69 +148,24 @@
     if(state.budget)for(const [k,v]of Object.entries(state.budget)){if($('#'+k))$('#'+k).value=String(v)}
     $('#budget-form').addEventListener('submit',e=>{e.preventDefault();const b={};for(const id of ['income','rent','food','transport','tuition','other']){const val=Number($('#'+id).value);if(!Number.isFinite(val)||val<0||val>1e7){notice('Please enter valid nonnegative amounts.',true);return}b[id]=val}state.budget=b;save();renderBudget();renderOverview();notice('Budget saved locally.')});
   }
-  let chatHistory=[];
-  let asking=false;
-  let hasServer=false;
-  let backendConfigured=false;
-  function appendMessage(kind,answer,source){
-    const node=document.createElement('div');node.className='message '+kind;
-    const p=document.createElement('p');p.textContent=answer;node.appendChild(p);
-    if(source){const url=safeUrl(source.url);if(url){
-      const link=document.createElement('a');link.href=url;link.target='_blank';link.rel='noopener noreferrer';link.className='source-link';link.textContent='Reference: '+String(source.title||source.source||'Official resource')+' ↗';node.appendChild(link);
-    }}
+  function appendMessage(kind,answer,match){const node=document.createElement('div');node.className='message '+kind;const p=document.createElement('p');p.textContent=answer;node.appendChild(p);
+    if(match){const link=document.createElement('a');link.href=safeUrl(match.url)||'https://www.nku.edu/';link.target='_blank';link.rel='noopener noreferrer';link.className='source-link';link.textContent='Verify with '+match.source+' ↗';node.appendChild(link)}
     $('#messages').appendChild(node);$('#messages').scrollTop=$('#messages').scrollHeight;
-    return node;
   }
-  async function detectAssistantMode(){
-    const pill=$('#chat-mode'),sub=$('#chat-subtitle'),status=$('#connection-status');
-    if(location.protocol!=='file:'){
-      try{
-        const r=await fetch('/api/health',{cache:'no-store'});
-        if(r.ok){const data=await r.json();hasServer=true;backendConfigured=!!data.aiConnected;}
-      }catch(err){console.warn('Backend not reachable:',err.message)}
-    }
-    pill.textContent=backendConfigured?'AI connected':'Resource mode';
-    sub.textContent=backendConfigured?'Gemini-assisted answers · Check linked official sources':'Curated question answering · No API key needed';
-    status.innerHTML='<span class="dot"></span>'+(backendConfigured?'AI assistant ready':'Private student workspace');
-  }
-  async function ask(question){
-    if(!question.trim()||asking)return;
-    asking=true;const button=$('#chat-form button[type="submit"]');button.disabled=true;button.textContent='Thinking…';
-    appendMessage('user',question);
-    const loading=appendMessage('assistant','Finding a useful starting point…');
-    try{
-      let answer,source,mode='curated';
-      if(hasServer){
-        const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
-        try{
-          const response=await fetch('/api/assistant',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,history:chatHistory.slice(-6)}),signal:controller.signal});
-          const data=await response.json();
-          if(!response.ok)throw Error(data.error||'Request failed');
-          answer=data.answer;source=data.source;mode=data.mode;
-        }finally{clearTimeout(timer)}
-      }else{
-        const hit=E.searchKnowledge(question,D.KNOWLEDGE);
-        answer=hit?hit.item.answer:'I could not find a reliable answer in my current curated library. Check the Resources page or contact your school for guidance.';
-        source=hit?{title:hit.item.source,url:hit.item.url}:null;
-      }
-      loading.remove();appendMessage('assistant',answer,source);
-      chatHistory.push({role:'user',text:question},{role:'assistant',text:answer});
-      chatHistory=chatHistory.slice(-10);
-      if(mode==='curated-fallback')notice('Live AI was unavailable. Shown: curated resource answer.');
-    }catch(err){
-      loading.remove();
-      const hit=E.searchKnowledge(question,D.KNOWLEDGE);
-      appendMessage('assistant',(hit?hit.item.answer:'The assistant could not respond. Please retry or check Resources.')+' (Offline fallback.)',hit?{title:hit.item.source,url:hit.item.url}:null);
-      notice('The server could not respond. Shown: available offline guidance.',true);
-    }finally{asking=false;button.disabled=false;button.textContent='Ask →'}
+  function ask(question){if(!question.trim())return;appendMessage('user',question);const hit=E.searchKnowledge(question,D.KNOWLEDGE);
+    if(hit)appendMessage('assistant',hit.item.answer,hit.item);else appendMessage('assistant','I could not find a reliable answer in the current curated resource library. Please try a question about academic credits, internships, finances, deadlines, or F-1 student basics, or use Resources to find an official contact.');
   }
   function initAssistant(){
-    $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const q=$('#chat-input').value.trim();if(q&&!asking){$('#chat-input').value='';ask(q)}});
+    $('#chat-form').addEventListener('submit',e=>{e.preventDefault();const q=$('#chat-input').value.trim();if(q){ask(q);$('#chat-input').value=''}});
     $$('.suggest').forEach(b=>b.addEventListener('click',()=>ask(b.dataset.prompt)));
-    detectAssistantMode();
   }
   function initResources(){$('#resource-grid').innerHTML=D.RESOURCES.map(r=>`<a class="resource" href="${esc(safeUrl(r.url))}" target="_blank" rel="noopener noreferrer"><span class="resource-label">${esc(r.category)}</span><strong>${esc(r.title)}</strong><small>${esc(r.description)}</small><span class="resource-domain">${esc(r.domain)} ↗</span></a>`).join('')}
   function initBackup(){
+    $$('[data-backup]').forEach(btn=>btn.addEventListener('click',()=>{
+      const action=btn.dataset.backup;
+      const target=action==='export'?'#export-data':'#import-data';
+      $(target).click();
+    }));
     $('#export-data').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({version:1,exportedAt:new Date().toISOString(),...state},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='bridge-ai-workspace.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);notice('Downloaded your Bridge AI workspace JSON backup.')});
     $('#import-data').addEventListener('click',()=>$('#import-file').click());
     $('#import-file').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error('File is too large');const text=await file.text();const parsed=JSON.parse(text);if(parsed.version!==1)throw Error('This is not a Bridge AI v1 workspace backup');if(!window.confirm('Import this backup and replace the current saved workspace?'))return;state=sanitize(parsed);save();rebuildAll();notice('Workspace imported successfully.')}catch(err){notice('Import failed: '+err.message,true)}finally{e.target.value=''}});
